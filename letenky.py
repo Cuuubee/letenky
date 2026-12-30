@@ -68,7 +68,8 @@ def mista(token):
         anglicky = mesta.get(l["city_code"]) or l["name"] or l["code"]
         nazev = CESKY.get(anglicky, anglicky)
         vysledek[l["code"]] = (f'{nazev} ({l["code"]}), {zeme.get(l["country_code"], l["country_code"])}',
-                               6371 * math.acos(max(-1, min(1, x))), nazev, l["country_code"], anglicky)
+                               6371 * math.acos(max(-1, min(1, x))), nazev, l["country_code"], anglicky,
+                               [round(c["lat"], 2), round(c["lon"], 2)])
     return vysledek
 
 
@@ -210,7 +211,7 @@ def main():
     # Data pro webovou stránku: jeden záznam na řádek.
     web = [{**{k: n[k] for k in ("stazeno", "typ", "odkud", "kam", "tam", "zpet", "cena", "obvykla", "nova", "prestupy",
                                  "zdroj", "odkaz")}, "aerolinka": firmy.get(n["aerolinka"], n["aerolinka"]),
-            "mesto": info[n["kam"]][2], "zeme": info[n["kam"]][3], "mesto_en": info[n["kam"]][4],
+            "mesto": info[n["kam"]][2], "zeme": info[n["kam"]][3], "mesto_en": info[n["kam"]][4], "misto": info[n["kam"]][5],
             "stat_en": info[n["kam"]][0].rsplit(", ", 1)[1]} for n in levne]
     (slozka / "letenky.json").write_text(
         "[\n" + ",\n".join(json.dumps(z, ensure_ascii=False) for z in web) + "\n]\n", encoding="utf-8")

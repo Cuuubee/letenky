@@ -37,8 +37,16 @@ li{container-type:inline-size}.t{flex:1;display:flex;gap:12px}.txt{flex:1;displa
 .go a{display:block}
 .go .buy{background:var(--olive);color:var(--bg);font-weight:700;text-decoration:none;line-height:44px;border-radius:6px}
 .go .chk{color:var(--ink);font-size:14px;line-height:44px;margin-bottom:-12px}
-footer{border-top:3px solid var(--sage);padding-block:20px 48px;color:var(--dim);font-size:15px}footer p{margin:0;max-width:70ch}footer a{color:inherit}summary{line-height:44px;cursor:pointer;width:fit-content}#zdroje{font-size:13px}
-@media(max-width:640px){ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}li{padding:14px}.ph{margin:-14px -14px 0 0}label.f{flex-basis:40%}}
+#mp{position:fixed;right:16px;bottom:16px;z-index:5;width:340px;background:var(--bg);border:2px solid var(--sage);border-radius:10px;box-shadow:0 8px 28px #0d0d0d40;overflow:hidden}#mp[hidden],#mo[hidden]{display:none}
+.mh{display:flex;gap:6px;padding:8px}.mh input{flex:1}.mh button,#mo{background:var(--olive);color:var(--bg);text-decoration:none}
+.mw{position:relative}#mapa{display:block;width:100%;height:230px;background:#b9c9cd;touch-action:none;cursor:grab}
+#mapa path{fill:var(--bg);stroke:#8d9a9c;stroke-width:.7;vector-effect:non-scaling-stroke}#mapa path.on{fill:var(--sage);stroke:var(--olive);stroke-width:1.2}
+#mapa #cara{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4}#mapa circle{fill:var(--olive);cursor:pointer}#mapa .b{fill-opacity:.55}#mapa .cil{fill:#fff;stroke:var(--ink);stroke-width:3;vector-effect:non-scaling-stroke}
+.mk{position:absolute;right:8px;top:8px;display:grid;gap:6px}.mk button{width:44px;height:44px;padding:0;font-size:22px;text-decoration:none;background:var(--bg);border:1.5px solid var(--sage)}
+#mt{margin:0;padding:8px 12px 10px;font-size:15px;min-height:62px}#mt b{display:block;font-size:17px}
+#mo{position:fixed;right:16px;bottom:16px;z-index:5;padding:0 20px;box-shadow:0 4px 14px #0d0d0d55}
+li.uk{outline:3px solid var(--sage);outline-offset:2px}footer{border-top:3px solid var(--sage);padding-block:20px 380px;color:var(--dim);font-size:15px}footer p{margin:0;max-width:70ch}footer a{color:inherit}summary{line-height:44px;cursor:pointer;width:fit-content}#zdroje{font-size:13px}
+@media(max-width:640px){#mp{left:0;right:0;bottom:0;width:auto;border-width:2px 0 0;border-radius:12px 12px 0 0}#mapa{height:190px}ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}li{padding:14px}.ph{margin:-14px -14px 0 0}label.f{flex-basis:40%}}
 @media(max-width:430px){ul{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><div class="in"><h1>Levné letenky</h1><p id="s">Načítám nabídky…</p></div></header>
@@ -57,6 +65,9 @@ footer{border-top:3px solid var(--sage);padding-block:20px 48px;color:var(--dim)
 <p id="n" aria-live="polite"></p><div id="sk" hidden><span id="skn"></span><button type="button" id="zpet">Vrátit poslední</button><button type="button" id="vse">Vrátit všechny</button></div><ul id="l"></ul>
 </main>
 <footer><div class="in"><p>Ceny mohou být několik dní staré a zavazadla v nich nemusí být, proto si konečnou cenu ověř u prodejce. Obvyklá cena je střed cen, které hlídač na stejné trase našel. Kde chybí, bylo dat málo.</p><details><summary>Zdroje fotek</summary><p id="zdroje"></p></details></div></footer>
+<aside id="mp" aria-label="Mapa cílů" hidden><div class="mh"><input id="kam2" type="search" placeholder="Kam? Město, země" aria-label="Kam chceš letět" autocomplete="off"><button type="button" id="mz">Skrýt</button></div>
+<div class="mw"><svg id="mapa" role="img" aria-label="Mapa s cíli letenek" preserveAspectRatio="xMidYMid slice"><g id="staty"></g><path id="cara"/><g id="body"></g></svg><div class="mk"><button type="button" id="plus" aria-label="Přiblížit">+</button><button type="button" id="minus" aria-label="Oddálit">−</button></div></div>
+<p id="mt" aria-live="polite"></p></aside><button type="button" id="mo">Mapa</button>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`)
 const kc=x=>Number(x).toLocaleString('cs-CZ')+' Kč',D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
@@ -69,6 +80,7 @@ const url=u=>/^https:\/\/www\.(aviasales|ryanair)\.com\//.test(u)?esc(u):'#'
 const noci=n=>{const x=Math.round((D(n.zpet)-D(n.tam))/864e5);return x+(x<5?' noci':' nocí')}
 const kdy=n=>n.zpet?`${den(n.tam)} – ${den(n.zpet)}`:den(n.tam)
 const google=n=>'https://www.google.com/travel/flights?hl=cs&curr=CZK&q='+encodeURIComponent(`Flights from ${n.odkud} to ${n.kam} on ${n.tam}`+(n.zpet?` through ${n.zpet}`:' one way'))
+const klid=matchMedia('(prefers-reduced-motion: reduce)'),json=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()})
 let V=[],F={},pocet=0
 // Stejný klíč jako ve fotky.py
 const fk=n=>`${(n.mesto_en||'').normalize('NFD').replace(/[^\x00-\x7f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}-${String(n.zeme).toLowerCase()}`
@@ -92,10 +104,58 @@ const kresli=()=>{
  try{localStorage.setItem(K,JSON.stringify(f))}catch{}
  const r=V.filter(n=>!skryta(n)&&f['o-'+n.odkud]&&(!f.typ||n.typ===f.typ)&&n.tam.startsWith(f.mesic)&&(!f.max||n.cena<=+f.max)&&(!f.primy||!+n.prestupy)&&(!f.nove||+n.nova)&&(!q||bez(`${n.mesto} ${Z(n.zeme)} ${n.kam}`).includes(q)))
  .sort((a,b)=>f.raz==='sleva'?sl(b)-sl(a)||a.cena-b.cena:f.raz==='tam'?a.tam.localeCompare(b.tam)||a.cena-b.cena:a.cena-b.cena)
- pocet=r.length;stav()
+ pocet=r.length;stav();if($('kam2').value!==f.kam)$('kam2').value=f.kam;R=r;tecky()
  $('l').innerHTML=r.map(radek).join('')}
+// Mapa: svět je široký 2000 jednotek v Mercatorově projekci, stejně jako v nastroje/mapa.mjs
+const MX=a=>(a+180)/360*2000,MY=a=>1000-1000/Math.PI*Math.log(Math.tan(Math.PI/4+a*Math.PI/360))
+const START={PRG:[50.1,14.26],BRQ:[49.15,16.69],PED:[50.01,15.74],VIE:[48.11,16.57],BTS:[48.17,17.21]}
+const bod=([a,b])=>[MX(b),MY(a)],DOTYK=matchMedia('(hover: none)'),KM='letenky-mapa',EV=[925,560,310]
+const PRAZDNO=()=>DOTYK.matches?'Ťukni na letenku a uvidíš, kde cíl leží.':'Najeď na letenku a uvidíš, kde cíl leží.'
+let R=[],vb=[...EV],mapaOk=0,cil=null,anim=0
+const pomer=()=>$('mapa').clientHeight/($('mapa').clientWidth||1)
+// vb = [střed x, střed y, šířka výřezu]
+const vyrez=()=>{const w=vb[2],h=w*pomer(),px=w/($('mapa').clientWidth||1);$('mapa').setAttribute('viewBox',`${vb[0]-w/2} ${vb[1]-h/2} ${w} ${h}`)
+ for(const c of $('body').children)c.setAttribute('r',px*c.dataset.r)}
+const let_=(na,ms=700)=>{cancelAnimationFrame(anim);if(klid.matches||document.hidden){vb=na;return vyrez()}
+ const z=[...vb],t0=performance.now(),krok=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms)),e=u<.5?2*u*u:1-2*(1-u)**2
+  vb=[z[0]+(na[0]-z[0])*e,z[1]+(na[1]-z[1])*e,z[2]*(na[2]/z[2])**e];vyrez();if(u<1)anim=requestAnimationFrame(krok)};anim=requestAnimationFrame(krok)}
+const kruh=(x,y,r,t,k)=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.dataset.r=r;c.setAttribute('class',t);if(k)c.dataset.k=k;$('body').append(c);return c}
+const tecky=()=>{if(!mapaOk)return
+ $('body').replaceChildren();const m=new Map();for(const n of R)if(n.misto&&!m.has(n.kam))m.set(n.kam,n)
+ for(const n of m.values()){const c=kruh(...bod(n.misto),5,'b',klic(n)),t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=`${n.mesto}, od ${kc(n.cena)}`;c.append(t)}
+ if(cil){kruh(...bod(START[cil.odkud]),4.5,'od');kruh(...bod(cil.misto),7,'cil',klic(cil))}
+ vyrez()}
+const km=(a,b)=>{const q=Math.PI/180,s=Math.sin((b[0]-a[0])*q/2)**2+Math.cos(a[0]*q)*Math.cos(b[0]*q)*Math.sin((b[1]-a[1])*q/2)**2;return Math.round(12742*Math.asin(Math.sqrt(s))/10)*10}
+const ukaz=n=>{if(!n?.misto||!mapaOk||$('mp').hidden||cil===n)return
+ cil=n;const a=bod(START[n.odkud]),b=bod(n.misto)
+ for(const p of $('staty').children)p.classList.toggle('on',p.dataset.z===n.zeme)
+ const dx=b[0]-a[0],dy=b[1]-a[1];$('cara').setAttribute('d',`M${a}Q${a[0]+dx/2-dy*.12*Math.sign(dx||1)},${a[1]+dy/2-Math.abs(dx)*.18} ${b}`)
+ tecky();let_([(a[0]+b[0])/2,(a[1]+b[1])/2-Math.abs(dx)*.04,Math.max(260,Math.abs(dx)*1.45,Math.abs(dy)*1.7/pomer())])
+ $('mt').innerHTML=`<b>${esc(n.mesto)}, ${esc(Z(n.zeme))}</b>${esc(ZE[n.odkud])} asi ${km(START[n.odkud],n.misto).toLocaleString('cs-CZ')} km vzdušnou čarou`}
+const ZE={PRG:'Z Prahy',BRQ:'Z Brna',PED:'Z Pardubic',VIE:'Z Vídně',BTS:'Z Bratislavy'}
+const mapaNacti=async()=>{if(mapaOk)return;$('mt').textContent='Načítám mapu…'
+ try{const d=await json('mapa.json');$('staty').innerHTML=Object.entries(d).map(([k,v])=>`<path data-z="${esc(k)}" d="${esc(v)}"/>`).join('');mapaOk=1;$('mt').textContent=PRAZDNO();tecky()}
+ catch{$('mt').textContent='Mapu se nepodařilo načíst.'}}
+const mapa=async(ano,ulozit)=>{$('mp').hidden=!ano;$('mo').hidden=ano;if(ulozit)try{localStorage.setItem(KM,ano?'1':'0')}catch{}
+ if(ano){await mapaNacti();vyrez()}}
+const zLi=e=>{const li=e.target.closest?.('#l li');return li&&V.find(n=>klic(n)===li.dataset.k)}
+let ceka=0
+$('l').addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const n=zLi(e);clearTimeout(ceka);if(n)ceka=setTimeout(()=>ukaz(n),120)})
+$('l').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))ukaz(zLi(e))})
+$('l').addEventListener('click',async e=>{if(e.target.closest('a,button'))return;const n=zLi(e);if(!n)return;if($('mp').hidden)await mapa(true,true);ukaz(n)})
+$('mo').onclick=()=>mapa(true,true);$('mz').onclick=()=>mapa(false,true)
+$('plus').onclick=()=>let_([vb[0],vb[1],Math.max(40,vb[2]/1.7)],300);$('minus').onclick=()=>let_([vb[0],vb[1],Math.min(2000,vb[2]*1.7)],300)
+$('kam2').addEventListener('input',()=>{$('kam').value=$('kam2').value;kresli()})
+let tah=null
+$('mapa').addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);tah={x:e.clientX,y:e.clientY,s:[...vb],k:e.target.dataset.k,po:0}
+ $('mapa').setPointerCapture(e.pointerId)})
+$('mapa').addEventListener('pointermove',e=>{if(!tah)return;const q=vb[2]/$('mapa').clientWidth,x=e.clientX-tah.x,y=e.clientY-tah.y;if(Math.hypot(x,y)>5)tah.po=1;if(tah.po){vb=[tah.s[0]-x*q,tah.s[1]-y*q,vb[2]];vyrez()}})
+$('mapa').addEventListener('pointercancel',()=>tah=null)
+$('mapa').addEventListener('pointerup',()=>{const t=tah;tah=null;if(!t||t.po||!t.k)return
+ const li=[...$('l').children].find(x=>x.dataset.k===t.k);if(!li)return
+ ukaz(V.find(n=>klic(n)===t.k));li.scrollIntoView({block:'center',behavior:klid.matches?'auto':'smooth'});li.classList.add('uk');setTimeout(()=>li.classList.remove('uk'),2500)})
+addEventListener('resize',()=>{if(!$('mp').hidden)vyrez()})
 $('f').addEventListener('input',kresli);$('f').addEventListener('submit',e=>e.preventDefault())
-const klid=matchMedia('(prefers-reduced-motion: reduce)')
 $('l').addEventListener('click',async e=>{
  const b=e.target.closest('.x');if(!b)return
  const li=b.closest('li'),n=V.find(n=>klic(n)===li.dataset.k);if(!n||skryta(n))return
@@ -112,7 +172,6 @@ $('l').addEventListener('click',async e=>{
 $('zpet').onclick=()=>{const k=Object.keys(S).filter(k=>V.some(n=>klic(n)===k&&skryta(n))).pop();delete S[k];uloz();kresli()}
 $('vse').onclick=()=>{S={};uloz();kresli()}
 $('zrus').onclick=()=>{$('f').reset();kresli()}
-const json=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()})
 Promise.all([json('letenky.json'),json('foto/zdroje.json').catch(()=>({}))]).then(([d,z])=>{
  F=z;const odk=u=>/^https:\/\/commons\.wikimedia\.org\//.test(u)?esc(u):'#'
  $('zdroje').innerHTML=Object.values(F).filter(Boolean).sort((a,b)=>a.mesto.localeCompare(b.mesto,'cs')).map(f=>`<a href="${odk(f.odkaz)}" target="_blank" rel="noopener">${esc(f.mesto)}</a>: ${esc(f.autor)}, ${esc(f.licence)}`).join('<br>')
@@ -122,5 +181,6 @@ Promise.all([json('letenky.json'),json('foto/zdroje.json').catch(()=>({}))]).the
  try{const u=JSON.parse(localStorage.getItem(K)||'{}');if(u.odkud)for(const k of LET)u['o-'+k]=k===u.odkud;for(const i of ids)if(i in u)set($(i),u[i])}catch{}
  $('s').textContent=d.length?`Z Prahy, Brna, Pardubic, Vídně a Bratislavy, aktualizováno ${new Date(d[0].stazeno).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}`:'Hlídač teď žádnou opravdu levnou letenku nemá.'
  kresli()
+ let o=null;try{o=localStorage.getItem(KM)}catch{};if(o==='1'&&!DOTYK.matches||o===null&&!DOTYK.matches&&innerWidth>900)mapa(true)
 }).catch(()=>{$('s').textContent='Nabídky se nepodařilo načíst. Zkus stránku obnovit.'})
 }</script></body></html>
