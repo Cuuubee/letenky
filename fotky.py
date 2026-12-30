@@ -9,9 +9,13 @@ import html, json, re, sys, time, unicodedata, urllib.error, urllib.parse, urlli
 from pathlib import Path
 
 SIRKA = 500          # šířka, kterou Wikimedia nabízí předpřipravenou
-NAJEDNOU = 100       # kolik nových cílů nejvýš zpracovat v jednom běhu
+NAJEDNOU = 40        # kolik nových cílů nejvýš zpracovat v jednom běhu
 RUCNE = {}           # "rome-it": "Název souboru na Commons.jpg"
 SPATNE = re.compile(r"flag|coat|logo|map|locat|montage|collage|seal|wappen|erb|\.svg$|\.png$|\.gif$|\.tiff?$", re.I)
+
+
+class Dost(Exception):
+    """Wikimedia chce delší pauzu, zbytek počká na příští běh."""
 
 
 def otevri(url):
@@ -26,12 +30,12 @@ def otevri(url):
             cekej = e.headers.get("Retry-After") or ""
             cekej = int(cekej) if cekej.isdigit() else 5 * (pokus + 1)
             if cekej > 30:      # moc dlouho, zkusí to příští běh
-                raise
+                raise Dost(f"pauza {cekej} s: {url.split('/')[2]}")
             time.sleep(cekej)
 
 
 def api(server, **p):
-    time.sleep(0.2)
+    time.sleep(1)
     return json.loads(otevri(f"https://{server}/w/api.php?" + urllib.parse.urlencode({**p, "format": "json"})))
 
 
@@ -115,6 +119,10 @@ def main():
                      "licence": cisty("LicenseShortName"), "odkaz": i["descriptionurl"]}
             zdroje[k] = v
             print(k, "->", v and v["odkaz"], flush=True)
+            time.sleep(4)           # ohleduplně k Wikimedii
+        except Dost as e:
+            print("Končím,", e)
+            break
         except Exception as e:      # příště se zkusí znovu
             print(k, "chyba:", type(e).__name__, e, flush=True)
     seznam.write_text(json.dumps(zdroje, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8")
