@@ -126,6 +126,12 @@
 "mesto": "Londýn",
 "odkaz": "https://commons.wikimedia.org/wiki/File:London_Skyline_(125508655).jpeg"
 },
+"madrid-es": {
+"autor": "Dmitry Dzhus from London",
+"licence": "CC BY 2.0",
+"mesto": "Madrid",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Madrid_(38624991251).jpg"
+},
 "malaga-es": {
 "autor": "Kiban",
 "licence": "CC BY-SA 3.0",
@@ -311,5 +317,11 @@
 "licence": "CC BY 4.0",
 "mesto": "Jerevan",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Mount_Ararat_and_the_Yerevan_skyline_in_spring_(28mm).jpg"
+},
+"zanzibar-tz": {
+"autor": "Prof.Chen Hualin",
+"licence": "CC BY-SA 4.0",
+"mesto": "Zanzibar",
+"odkaz": "https://commons.wikimedia.org/wiki/File:A_bird%27s_view_of_Amaan_Stadium_in_Zanzibar.jpg"
 }
 }
