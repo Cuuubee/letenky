@@ -1,9 +1,57 @@
 {
+"abu-dhabi-ae": {
+"autor": "Валерий Дед",
+"licence": "CC BY 3.0",
+"mesto": "Abú Dhabí",
+"odkaz": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%B1%D1%83-%D0%94%D0%B0%D0%B1%D0%B8_(Abu_Dhabi)_-_panoramio_(1).jpg"
+},
+"agadir-ma": {
+"autor": "Marco Riss",
+"licence": "CC BY-SA 3.0",
+"mesto": "Agadir",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Agadir_Areal_view_cropped.jpg"
+},
+"alicante-es": {
+"autor": "Diego Delso",
+"licence": "CC BY-SA 3.0",
+"mesto": "Alicante",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Vista_de_Alicante,_Espa%C3%B1a,_2014-07-04,_DD_49.JPG"
+},
+"arrecife-es": {
+"autor": "Holger Uwe Schmitt",
+"licence": "CC BY-SA 4.0",
+"mesto": "Arrecife",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Arrecife,_en_Lanzarote_(Las_Palmas,_Espa%C3%B1a).jpg"
+},
+"athens-gr": {
+"autor": "Thomas Wolf, www.foto-tw.de",
+"licence": "CC BY-SA 3.0 de",
+"mesto": "Atény",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Akropolis_2015.jpg"
+},
+"baku-az": {
+"autor": "Presidential Press and Information Office",
+"licence": "CC BY 4.0",
+"mesto": "Baku",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Baku_city_at_night.jpg"
+},
 "banja-luka-ba": {
 "autor": "Tomas Damjanovic Banjaluka",
 "licence": "CC BY-SA 4.0",
 "mesto": "Banja Luka",
 "odkaz": "https://commons.wikimedia.org/wiki/File:NKD115_Saborna_crkva_Hrista_spasitelja_Banja_Luka_RS_BiH.jpg"
+},
+"barcelona-es": {
+"autor": "dronepicr",
+"licence": "CC BY 2.0",
+"mesto": "Barcelona",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_La_Sagrada_Familia,_Barcelona,_Spain_(51227006134).jpg"
+},
+"bari-it": {
+"autor": "Francesco Di Stefano 08",
+"licence": "CC BY-SA 4.0",
+"mesto": "Bari",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Puglia_bari_old-town.jpg"
 },
 "basel-ch": {
 "autor": "Norbert Aepli, Switzerland (User:Noebu)",
@@ -17,11 +65,65 @@
 "mesto": "Berlin",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Cityscape_Berlin.jpg"
 },
+"bishkek-kg": {
+"autor": "Davide Mauro",
+"licence": "CC BY-SA 4.0",
+"mesto": "Biškek",
+"odkaz": "https://commons.wikimedia.org/wiki/File:City_Hall,_Bishkek.jpg"
+},
+"bristol-gb": {
+"autor": "Chris Lathom-Sharp",
+"licence": "CC BY-SA 4.0",
+"mesto": "Bristol",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Clifton_Suspension_Bridge_and_the_Observatory_in_Bristol,_England.jpg"
+},
+"budapest-hu": {
+"autor": "Thomas Depenbusch (Depi) from Cologne, Germany",
+"licence": "CC BY 2.0",
+"mesto": "Budapešť",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Budapest,_Hungary_(explored)_(14995308504).jpg"
+},
+"catania-it": {
+"autor": "stefan_fotos from Leipzig, Germany",
+"licence": "CC BY-SA 2.0",
+"mesto": "Katánie",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Catania_panorama.jpg"
+},
+"gdansk-pl": {
+"autor": "Diego Delso",
+"licence": "CC BY-SA 3.0",
+"mesto": "Gdaňsk",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Calle_Dlugie_Pobrzeze,_Gdansk,_Polonia,_2013-05-20,_DD_06.jpg"
+},
+"hurghada-eg": {
+"autor": "Michael Botros",
+"licence": "CC BY 4.0",
+"mesto": "Hurghada",
+"odkaz": "https://commons.wikimedia.org/wiki/File:South_Hurghada.jpg"
+},
 "krakow-pl": {
 "autor": "Andrzej Otrębski",
 "licence": "CC BY-SA 4.0",
 "mesto": "Krakov",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Krakow_Rynek_Glowny_panorama_2.jpg"
+},
+"kuala-lumpur-my": {
+"autor": "Shahee Ilyas",
+"licence": "CC BY-SA 4.0",
+"mesto": "Kuala Lumpur",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Kl-skyline-at-night-2022.jpg"
+},
+"lamezia-terme-it": {
+"autor": "Paul Hudson from United Kingdom",
+"licence": "CC BY 2.0",
+"mesto": "Lamezia Terme",
+"odkaz": "https://commons.wikimedia.org/wiki/File:British_Museum_-_Room_73_(22485655309).jpg"
+},
+"larnaca-cy": {
+"autor": "A.Savin",
+"licence": "FAL",
+"mesto": "Larnaka",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Larnaca_01-2017_img27_Finikoudes.jpg"
 },
 "london-gb": {
 "autor": "Ilya Grigorik",
@@ -29,11 +131,29 @@
 "mesto": "Londýn",
 "odkaz": "https://commons.wikimedia.org/wiki/File:London_Skyline_(125508655).jpeg"
 },
+"malaga-es": {
+"autor": "Kiban",
+"licence": "CC BY-SA 3.0",
+"mesto": "Málaga",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Da_Gibralfaro_(cropped)2.jpg"
+},
+"malta-mt": {
+"autor": "Bengt Nyman",
+"licence": "CC BY 3.0",
+"mesto": "Malta",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Malta,_2010_-_panoramio_-_Bengt_Nyman_(23).jpg"
+},
 "manchester-gb": {
 "autor": "Daniel Nisbet from Manchester, United Kingdom",
 "licence": "CC BY 2.0",
 "mesto": "Manchester",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Manchester_from_the_Sky,_2008.jpg"
+},
+"marrakech-ma": {
+"autor": "Donar Reiskoffer",
+"licence": "CC BY 3.0",
+"mesto": "Marrákeš",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Djemaa_el_Fna,_evening.JPG"
 },
 "milan-it": {
 "autor": "Jiuguang Wang",
@@ -47,11 +167,54 @@
 "mesto": "Neapol",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Naples_from_the_Castello_Sant_Elmo_with_Abbazia_San_Martino_the_port_and_the_Vesuv.jpg"
 },
+"new-york-us": null,
+"oslo-no": {
+"autor": "Orjanarvola",
+"licence": "CC BY-SA 4.0",
+"mesto": "Oslo",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Nationaltheatret_evening.jpg"
+},
+"palermo-it": {
+"autor": "Xerones",
+"licence": "CC BY 2.0",
+"mesto": "Palermo",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Palermo02_flickr.jpg"
+},
+"paphos-cy": {
+"autor": "neuveden",
+"licence": "CC BY-SA 2.5",
+"mesto": "Paphos",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Fort_pafos.jpg"
+},
+"phuket-th": {
+"autor": "Pete Stewart from Perth, Australia",
+"licence": "CC BY-SA 2.0",
+"mesto": "Phuket",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Flickr_-_Shinrya_-_Paradise_in_Phuket.jpg"
+},
+"podgorica-me": {
+"autor": "Milos58",
+"licence": "CC BY-SA 3.0",
+"mesto": "Podgorica",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Titograd.jpg"
+},
 "rome-it": {
 "autor": "Bert Kaufmann from Roermond, Netherlands",
 "licence": "CC BY-SA 2.0",
 "mesto": "Řím",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Rome_Skyline_(8012016319).jpg"
+},
+"san-francisco-us": {
+"autor": "Lightandtruth",
+"licence": "CC BY-SA 4.0",
+"mesto": "San Francisco",
+"odkaz": "https://commons.wikimedia.org/wiki/File:San_Francisco_from_the_Marin_Headlands_in_March_2019.jpg"
+},
+"san-jose-del-cabo-mx": {
+"autor": "Thelmadatter",
+"licence": "CC BY-SA 4.0",
+"mesto": "San Jose Del Cabo",
+"odkaz": "https://commons.wikimedia.org/wiki/File:SJCmunicipalhall01.JPG"
 },
 "sarajevo-ba": {
 "autor": "Julian Nyča",
@@ -59,17 +222,59 @@
 "mesto": "Sarajevo",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Sarajevo_City_Panorama.JPG"
 },
+"sharm-el-sheikh-eg": {
+"autor": "Tanya Dedyukhina",
+"licence": "CC BY 3.0",
+"mesto": "Šarm aš-Šajch",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Sharm_El_Sheikh_-_panoramio_(15).jpg"
+},
+"singapore-sg": {
+"autor": "Ramir Borja.",
+"licence": "CC BY-SA 3.0",
+"mesto": "Singapur",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Raffles_Place.jpg"
+},
 "skopje-mk": {
 "autor": "kallerna",
 "licence": "CC BY-SA 4.0",
 "mesto": "Skopje",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Stone_Bridge_Skopje_4.jpg"
 },
+"sofia-bg": {
+"autor": "Deensel",
+"licence": "CC BY 2.0",
+"mesto": "Sofie",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Panoramic_view_over_central_Sofia_and_the_Vitosha_Mountain_2017-10-08.jpg"
+},
+"stockholm-se": {
+"autor": "OleNeitzel",
+"licence": "CC BY 4.0",
+"mesto": "Stockholm",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Munkbroleden_with_Kornhamstorg_at_Gamla_Stan,_Stockholm,_Sweden_01.jpg"
+},
+"tenerife-es": {
+"autor": "Jens Steckert",
+"licence": "CC BY-SA 3.0",
+"mesto": "Tenerife",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Anaga_2006.jpg"
+},
+"thessaloniki-gr": {
+"autor": "Berthold Werner",
+"licence": "CC BY-SA 3.0",
+"mesto": "Soluň",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Tessaloniki_BW_2017-10-05_18-22-47.jpg"
+},
 "tirana-al": {
 "autor": "Albinfo",
 "licence": "CC BY-SA 3.0",
 "mesto": "Tirana",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Tirana_from_South.jpg"
+},
+"toronto-ca": {
+"autor": "Jchmrt",
+"licence": "CC BY-SA 4.0",
+"mesto": "Toronto",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Sunset_Toronto_Skyline_Panorama_Crop_from_Snake_Island.jpg"
 },
 "turin-it": {
 "autor": "Zairon",
@@ -88,5 +293,17 @@
 "licence": "CC BY-SA 4.0",
 "mesto": "Benátky",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Venezia_aerial_view.jpg"
+},
+"warsaw-pl": {
+"autor": "Rhododendrites",
+"licence": "CC BY-SA 4.0",
+"mesto": "Varšava",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Castle_Square_(22346p).jpg"
+},
+"yerevan-am": {
+"autor": "Սէրուժ Ուրիշեան (Serouj Ourishian)",
+"licence": "CC BY 4.0",
+"mesto": "Jerevan",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Mount_Ararat_and_the_Yerevan_skyline_in_spring_(28mm).jpg"
 }
 }
