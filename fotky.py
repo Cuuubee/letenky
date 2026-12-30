@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Ke každému cíli v letenky.json stáhne jednu fotku z Wikimedia Commons.
+
+Použití: python3 fotky.py letenky.json složka_s_fotkami
+Fotka se vybírá z Wikidat (obrázek města), jinak z anglické Wikipedie.
+Vlastní volba: doplň RUCNE, smaž starou fotku i její záznam v zdroje.json.
+"""
+import html, json, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+from pathlib import Path
+
+SIRKA = 500          # šířka, kterou Wikimedia nabízí předpřipravenou
+NAJEDNOU = 100       # kolik nových cílů nejvýš zpracovat v jednom běhu
+RUCNE = {}           # "rome-it": "Název souboru na Commons.jpg"
+SPATNE = re.compile(r"flag|coat|logo|map|locat|montage|collage|seal|wappen|erb|\.svg$|\.png$|\.gif$|\.tiff?$", re.I)
+
+
+def otevri(url):
+    for pokus in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "letenky-fotky/1.0 (personal flight page)"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503) or pokus == 3:
+                raise
+            time.sleep(int(e.headers.get("Retry-After") or 5 * (pokus + 1)))
+
+
+def api(server, **p):
+    time.sleep(0.2)
+    return json.loads(otevri(f"https://{server}/w/api.php?" + urllib.parse.urlencode({**p, "format": "json"})))
+
+
+def klic(mesto, zeme):
+    m = unicodedata.normalize("NFD", mesto).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", m).strip("-") + "-" + zeme.lower()
+
+
+def z_wikidat(kod, mesto):
+    """Obrázky měst, kterým letiště slouží; město se stejným názvem první."""
+    dotaz = ('SELECT ?jmeno ?foto WHERE { ?l wdt:P238 "%s"; wdt:P931 ?m. ?m wdt:P18 ?foto; rdfs:label ?jmeno. '
+             'FILTER(LANG(?jmeno)="en") }' % re.sub(r"[^A-Z0-9]", "", kod))
+    d = json.loads(otevri("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": dotaz, "format": "json"})))
+    r = [(x["jmeno"]["value"], urllib.parse.unquote(x["foto"]["value"].rsplit("/", 1)[1])) for x in d["results"]["bindings"]]
+    return [f for j, f in r if j.lower() == mesto.lower()]
+
+
+def z_wikipedie(mesto, stat):
+    for nazev in (f"{mesto}, {stat}", mesto):
+        d = api("en.wikipedia.org", action="query", redirects=1, titles=nazev, prop="pageimages|images",
+                piprop="name", imlimit=60)
+        for s in d["query"]["pages"].values():
+            if "missing" not in s:
+                f = [s["pageimage"]] if s.get("pageimage") else []
+                f += [i["title"].split(":", 1)[1] for i in s.get("images", [])]
+                if f:
+                    return f
+    return []
+
+
+def popis(soubory):
+    """Údaje o souborech z Commons ve stejném pořadí."""
+    d = api("commons.wikimedia.org", action="query", titles="|".join("File:" + s for s in soubory[:40]),
+            prop="imageinfo", iiprop="url|size|mime|extmetadata", iiurlwidth=SIRKA)
+    jmena = {n["to"]: n["from"] for n in d["query"].get("normalized", [])}
+    podle = {jmena.get(s["title"], s["title"]).split(":", 1)[1].replace("_", " "): s["imageinfo"][0]
+             for s in d["query"].get("pages", {}).values() if s.get("imageinfo")}
+    return [(s, podle[s.replace("_", " ")]) for s in soubory if s.replace("_", " ") in podle]
+
+
+def najdi(n, k):
+    if k in RUCNE:
+        return popis([RUCNE[k]])[0]
+    for zdroj in (lambda: z_wikidat(n["kam"], n["mesto_en"]), lambda: z_wikipedie(n["mesto_en"], n["stat_en"])):
+        f = [s for s in zdroj() if not SPATNE.search(s)]
+        for s, i in popis(f) if f else []:
+            if i["mime"] == "image/jpeg" and i["width"] >= 1.2 * i["height"] and i["width"] < 3 * i["height"] and i["width"] >= 800:
+                return s, i
+    return None
+
+
+def main():
+    nabidky, slozka = json.load(open(sys.argv[1], encoding="utf-8")), Path(sys.argv[2])
+    slozka.mkdir(parents=True, exist_ok=True)
+    seznam = slozka / "zdroje.json"
+    zdroje = json.loads(seznam.read_text(encoding="utf-8")) if seznam.exists() else {}
+    nove = 0
+    for n in nabidky:
+        k = klic(n["mesto_en"], n["zeme"])
+        if k in zdroje or nove >= NAJEDNOU:
+            continue
+        nove += 1
+        try:
+            v = najdi(n, k)
+            if v:
+                s, i = v
+                (slozka / f"{k}.jpg").write_bytes(otevri(i["thumburl"]))
+                m = i["extmetadata"]
+                cisty = lambda x: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", m.get(x, {}).get("value", "")))).strip()
+                v = {"mesto": n["mesto"], "autor": cisty("Artist")[:120] or "neuveden",
+                     "licence": cisty("LicenseShortName"), "odkaz": i["descriptionurl"]}
+            zdroje[k] = v
+            print(k, "->", v and v["odkaz"])
+        except Exception as e:      # příště se zkusí znovu
+            print(k, "chyba:", type(e).__name__, e)
+    seznam.write_text(json.dumps(zdroje, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

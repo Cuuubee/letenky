@@ -1,0 +1,15 @@
+name: Zkouška fotek
+on: {push: {branches: [fotky]}}
+permissions: {contents: write}
+jobs:
+  fotky:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 fotky.py ukazka.json web/foto
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/foto && git commit -m "Fotky cílů" && git push
