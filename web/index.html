@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<title>Levné letenky</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sign:#ffd21f;--on:#161613;--bg:light-dark(#fff,#1d1d1b);--ink:light-dark(#161613,#f4f3ee);--dim:light-dark(#5c5b54,#b4b2a8);--line:light-dark(#dddbd2,#3b3b37);--good:light-dark(#b3261e,#ff9186)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.in{max-width:1160px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+header{background:var(--sign);color:var(--on);padding-block:clamp(22px,4vw,44px)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:8px 0 0;font-weight:500}
+form{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:end;padding-block:20px;border-bottom:3px solid var(--ink)}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600;flex:1 1 132px}
+select,input[type=search]{font:500 16px Barlow,"Segoe UI",Arial,sans-serif;height:44px;padding:0 10px;border:1.5px solid var(--dim);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+label.c{display:flex;align-items:center;gap:8px;height:44px;font-weight:600}
+label.c input{width:20px;height:20px;accent-color:var(--ink)}
+button{font:600 16px Barlow,"Segoe UI",Arial,sans-serif;height:44px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--ink);text-decoration:underline;cursor:pointer}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+#n{margin:16px 0 4px;color:var(--dim)}
+ul{list-style:none;margin:0;padding:8px 0 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+li{border:1.5px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+li h2{font-size:clamp(21px,2.6vw,26px);line-height:1.15;margin:0;overflow-wrap:break-word}
+li small{font-size:14px;color:var(--dim);display:block}
+.new{background:var(--sign);color:var(--on);font-size:13px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:3px;display:inline-block}
+.p strong{font-size:clamp(27px,3.4vw,34px);line-height:1.1;display:block}.p em{font-style:normal;font-weight:700;color:var(--good);white-space:nowrap}
+.go{margin-top:auto;text-align:center}
+.go a{display:block}
+.go .buy{background:var(--sign);color:var(--on);font-weight:700;text-decoration:none;line-height:44px;border-radius:6px}
+.go .chk{color:var(--ink);font-size:14px;line-height:44px;margin-bottom:-12px}
+footer{border-top:3px solid var(--ink);padding-block:20px 48px;color:var(--dim);font-size:15px}footer p{margin:0;max-width:70ch}
+@media(max-width:640px){ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}li{padding:14px}label.f{flex-basis:40%}}
+@media(max-width:430px){ul{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in"><h1>Levné letenky</h1><p id="s">Načítám nabídky…</p></div></header>
+<main class="in">
+<form id="f">
+<label class="f">Odkud<select id="odkud"><option value="">Praha i Vídeň</option><option value="PRG">Praha</option><option value="VIE">Vídeň</option></select></label>
+<label class="f">Letenka<select id="typ"><option value="zpáteční">Zpáteční</option><option value="jednosměrná">Jen tam</option><option value="">Obojí</option></select></label>
+<label class="f">Odlet<select id="mesic"><option value="">Kdykoliv</option></select></label>
+<label class="f">Cena do<select id="max"><option value="">Bez limitu</option><option value="500">500 Kč</option><option value="1000">1 000 Kč</option><option value="2000">2 000 Kč</option><option value="5000">5 000 Kč</option><option value="10000">10 000 Kč</option></select></label>
+<label class="f">Seřadit<select id="raz"><option value="cena">Od nejlevnější</option><option value="sleva">Podle slevy</option><option value="tam">Podle odletu</option></select></label>
+<label class="f">Kam<input id="kam" type="search" placeholder="Město nebo země" autocomplete="off"></label>
+<label class="c"><input id="primy" type="checkbox">Jen přímé</label>
+<label class="c"><input id="nove" type="checkbox">Jen nové</label>
+<button type="button" id="zrus">Zrušit filtry</button>
+</form>
+<p id="n" aria-live="polite"></p><ul id="l"></ul>
+</main>
+<footer><div class="in"><p>Ceny mohou být několik dní staré a zavazadla v nich nemusí být, proto si konečnou cenu ověř u prodejce. Obvyklá cena je střed cen, které hlídač na stejné trase našel. Kde chybí, bylo dat málo.</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`)
+const kc=x=>Number(x).toLocaleString('cs-CZ')+' Kč',D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+const den=s=>D(s).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})
+const zeme=new Intl.DisplayNames(['cs'],{type:'region'}),Z=c=>{try{return zeme.of(c)}catch{return c}}
+const bez=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const ids=['odkud','typ','mesic','max','raz','kam','primy','nove'],K='letenky-filtry'
+const sl=n=>n.obvykla&&n.obvykla>n.cena?Math.round(100-100*n.cena/n.obvykla):0
+const url=u=>/^https:\/\/www\.(aviasales|ryanair)\.com\//.test(u)?esc(u):'#'
+const noci=n=>{const x=Math.round((D(n.zpet)-D(n.tam))/864e5);return x+(x<5?' noci':' nocí')}
+const kdy=n=>n.zpet?`${den(n.tam)} – ${den(n.zpet)}`:den(n.tam)
+const google=n=>'https://www.google.com/travel/flights?hl=cs&curr=CZK&q='+encodeURIComponent(`Flights from ${n.odkud} to ${n.kam} on ${n.tam}`+(n.zpet?` through ${n.zpet}`:' one way'))
+let V=[]
+const get=e=>e.type==='checkbox'?e.checked:e.value
+const set=(e,v)=>{if(e.type==='checkbox')e.checked=!!v;else{const o=e.value;e.value=v;if(e.value!==String(v))e.value=o}}
+const radek=n=>`<li><div><small>Z ${{PRG:'Prahy',VIE:'Vídně'}[n.odkud]}</small><h2>${esc(n.mesto)}${+n.nova?'<span class="new">nové</span>':''}</h2><small>${esc(Z(n.zeme))}, letiště ${esc(n.kam)}</small></div>
+<div class="p"><strong>${kc(n.cena)}</strong><small>${n.zpet?'tam a zpět':'jen tam'}${sl(n)?`, obvykle ${kc(n.obvykla)} <em>−${sl(n)} %</em>`:''}</small></div>
+<div>${esc(kdy(n))}<small>${n.zpet?noci(n)+', ':''}${+n.prestupy?`přestupy: ${+n.prestupy}`:'přímý let'}</small></div>
+<div class="go"><a class="buy" href="${url(n.odkaz)}" target="_blank" rel="noopener">Otevřít ${esc(n.zdroj)}</a><a class="chk" href="${esc(google(n))}" target="_blank" rel="noopener">Ověřit na Googlu</a></div></li>`
+const kresli=()=>{
+ const f=Object.fromEntries(ids.map(i=>[i,get($(i))])),q=bez(f.kam.trim())
+ try{localStorage.setItem(K,JSON.stringify(f))}catch{}
+ const r=V.filter(n=>(!f.odkud||n.odkud===f.odkud)&&(!f.typ||n.typ===f.typ)&&n.tam.startsWith(f.mesic)&&(!f.max||n.cena<=+f.max)&&(!f.primy||!+n.prestupy)&&(!f.nove||+n.nova)&&(!q||bez(`${n.mesto} ${Z(n.zeme)} ${n.kam}`).includes(q)))
+ .sort((a,b)=>f.raz==='sleva'?sl(b)-sl(a)||a.cena-b.cena:f.raz==='tam'?a.tam.localeCompare(b.tam)||a.cena-b.cena:a.cena-b.cena)
+ $('n').textContent=r.length?`Zobrazené nabídky: ${r.length} z ${V.length}`:'Těmto filtrům teď nic neodpovídá. Zkus zvednout cenu nebo zrušit filtry.'
+ $('l').innerHTML=r.map(radek).join('')}
+$('f').addEventListener('input',kresli);$('f').addEventListener('submit',e=>e.preventDefault())
+$('zrus').onclick=()=>{$('f').reset();kresli()}
+fetch('letenky.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+ const t=new Date();t.setHours(0,0,0,0);V=d.filter(n=>D(n.tam)>=t)
+ for(const m of[...new Set(V.map(n=>n.tam.slice(0,7)))].sort())$('mesic').add(new Option(D(m+'-01').toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}),m))
+ try{const u=JSON.parse(localStorage.getItem(K)||'{}');for(const i of ids)if(i in u)set($(i),u[i])}catch{}
+ $('s').textContent=d.length?`Z Prahy a Vídně, aktualizováno ${new Date(d[0].stazeno).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}`:'Hlídač teď žádnou opravdu levnou letenku nemá.'
+ kresli()
+}).catch(()=>{$('s').textContent='Nabídky se nepodařilo načíst. Zkus stránku obnovit.'})
+}</script></body></html>
