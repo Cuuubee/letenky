@@ -38,7 +38,7 @@ footer{border-top:3px solid var(--ink);padding-block:20px 48px;color:var(--dim);
 <header><div class="in"><h1>Levné letenky</h1><p id="s">Načítám nabídky…</p></div></header>
 <main class="in">
 <form id="f">
-<label class="f">Odkud<select id="odkud"><option value="">Praha i Vídeň</option><option value="PRG">Praha</option><option value="VIE">Vídeň</option></select></label>
+<label class="f">Odkud<select id="odkud"><option value="">Všechna letiště</option><option value="PRG">Praha</option><option value="VIE">Vídeň</option><option value="BTS">Bratislava</option></select></label>
 <label class="f">Letenka<select id="typ"><option value="zpáteční">Zpáteční</option><option value="jednosměrná">Jen tam</option><option value="">Obojí</option></select></label>
 <label class="f">Odlet<select id="mesic"><option value="">Kdykoliv</option></select></label>
 <label class="f">Cena do<select id="max"><option value="">Bez limitu</option><option value="500">500 Kč</option><option value="1000">1 000 Kč</option><option value="2000">2 000 Kč</option><option value="5000">5 000 Kč</option><option value="10000">10 000 Kč</option></select></label>
@@ -66,9 +66,9 @@ const google=n=>'https://www.google.com/travel/flights?hl=cs&curr=CZK&q='+encode
 let V=[]
 const get=e=>e.type==='checkbox'?e.checked:e.value
 const set=(e,v)=>{if(e.type==='checkbox')e.checked=!!v;else{const o=e.value;e.value=v;if(e.value!==String(v))e.value=o}}
-const radek=n=>`<li><div><small>Z ${{PRG:'Prahy',VIE:'Vídně'}[n.odkud]}</small><h2>${esc(n.mesto)}${+n.nova?'<span class="new">nové</span>':''}</h2><small>${esc(Z(n.zeme))}, letiště ${esc(n.kam)}</small></div>
+const radek=n=>`<li><div><small>Z ${{PRG:'Prahy',VIE:'Vídně',BTS:'Bratislavy'}[n.odkud]}</small><h2>${esc(n.mesto)}${+n.nova?'<span class="new">nové</span>':''}</h2><small>${esc(Z(n.zeme))}, letiště ${esc(n.kam)}</small></div>
 <div class="p"><strong>${kc(n.cena)}</strong><small>${n.zpet?'tam a zpět':'jen tam'}${sl(n)?`, obvykle ${kc(n.obvykla)} <em>−${sl(n)} %</em>`:''}</small></div>
-<div>${esc(kdy(n))}<small>${n.zpet?noci(n)+', ':''}${+n.prestupy?`přestupy: ${+n.prestupy}`:'přímý let'}</small></div>
+<div>${esc(kdy(n))}<small>${n.aerolinka?esc(n.aerolinka)+', ':''}${n.zpet?noci(n)+', ':''}${+n.prestupy?`přestupy: ${+n.prestupy}`:'přímý let'}</small></div>
 <div class="go"><a class="buy" href="${url(n.odkaz)}" target="_blank" rel="noopener">Otevřít ${esc(n.zdroj)}</a><a class="chk" href="${esc(google(n))}" target="_blank" rel="noopener">Ověřit na Googlu</a></div></li>`
 const kresli=()=>{
  const f=Object.fromEntries(ids.map(i=>[i,get($(i))])),q=bez(f.kam.trim())
@@ -83,7 +83,7 @@ fetch('letenky.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=
  const t=new Date();t.setHours(0,0,0,0);V=d.filter(n=>D(n.tam)>=t)
  for(const m of[...new Set(V.map(n=>n.tam.slice(0,7)))].sort())$('mesic').add(new Option(D(m+'-01').toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}),m))
  try{const u=JSON.parse(localStorage.getItem(K)||'{}');for(const i of ids)if(i in u)set($(i),u[i])}catch{}
- $('s').textContent=d.length?`Z Prahy a Vídně, aktualizováno ${new Date(d[0].stazeno).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}`:'Hlídač teď žádnou opravdu levnou letenku nemá.'
+ $('s').textContent=d.length?`Z Prahy, Vídně a Bratislavy, aktualizováno ${new Date(d[0].stazeno).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}`:'Hlídač teď žádnou opravdu levnou letenku nemá.'
  kresli()
 }).catch(()=>{$('s').textContent='Nabídky se nepodařilo načíst. Zkus stránku obnovit.'})
 }</script></body></html>

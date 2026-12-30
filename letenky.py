@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hlídač opravdu levných letenek z Prahy a Vídně -> textový soubor, ceny v Kč.
+"""Hlídač opravdu levných letenek z Prahy, Vídně a Bratislavy -> textový soubor, ceny v Kč.
 
 Zdroje: Aviasales Data API (proměnná TRAVELPAYOUTS_TOKEN, povinná)
 a Ryanair (neoficiální, bez klíče).
@@ -9,7 +9,7 @@ import csv, datetime as dt, json, math, os, statistics, sys, time, urllib.parse,
 from collections import defaultdict
 from pathlib import Path
 
-LETISTE = {"PRG": "Praha", "VIE": "Vídeň"}
+LETISTE = {"PRG": "Praha", "VIE": "Vídeň", "BTS": "Bratislava"}
 MESICU = 5              # kolik měsíců odletů prohledat
 NOCI = (3, 14)          # délka pobytu u zpátečních
 MAX_PRESTUPU = 2
@@ -72,6 +72,12 @@ def mista(token):
     return vysledek
 
 
+def aerolinky(token):
+    """Kód aerolinky -> název."""
+    data = stahni(f"{API}/data/en/airlines.json", {}, {"X-Access-Token": token})
+    return {a["code"]: a["name"] or a["code"] for a in data}
+
+
 def aviasales(odkud, zpatecni, dnes, token):
     for m in range(MESICU):
         r, mes = divmod(dnes.year * 12 + dnes.month - 1 + m, 12)
@@ -87,7 +93,7 @@ def aviasales(odkud, zpatecni, dnes, token):
             prestupy = max(f.get("transfers", 0), f.get("return_transfers", 0))
             if prestupy <= MAX_PRESTUPU:
                 yield dict(odkud=odkud, kam=f["destination_airport"], tam=tam, zpet=zpet, cena=float(f["price"]),
-                           prestupy=prestupy, zdroj="Aviasales", odkaz="https://www.aviasales.com" + f["link"])
+                           prestupy=prestupy, zdroj="Aviasales", aerolinka=f["airline"], odkaz="https://www.aviasales.com" + f["link"])
 
 
 def ryanair(odkud, zpatecni, dnes):
@@ -107,7 +113,7 @@ def ryanair(odkud, zpatecni, dnes):
             q = {"adults": 1, "teens": 0, "children": 0, "infants": 0, "dateOut": tam, "dateIn": zpet, "isReturn": str(zpatecni).lower(),
                  "originIata": odkud, "destinationIata": kam}
             yield dict(odkud=odkud, kam=kam, tam=tam, zpet=zpet, cena=float(f["summary"]["price"]["value"]),
-                       prestupy=0, zdroj="Ryanair",
+                       prestupy=0, zdroj="Ryanair", aerolinka="FR",
                        odkaz="https://www.ryanair.com/cz/cs/trip/flights/select?" + urllib.parse.urlencode(q))
         time.sleep(0.5)
 
@@ -166,7 +172,8 @@ def main():
     slozka.mkdir(parents=True, exist_ok=True)
     token = os.environ.get("TRAVELPAYOUTS_TOKEN") or sys.exit("Chybí proměnná TRAVELPAYOUTS_TOKEN.")
     ted = dt.datetime.now(dt.timezone.utc)
-    info = mista(token)
+    info, firmy = mista(token), aerolinky(token)
+    firmy |= {k: "Wizz Air" for k in ("W4", "W6", "W9")}   # sesterské firmy pod jednou značkou
     vse, chyby = [], []
     for kod in LETISTE:
         for zpatecni in (True, False):
@@ -184,7 +191,7 @@ def main():
     trasy = vyhodnot(vse, {k: v[1] for k, v in info.items()}, historie, ted)
     levne = [n for n in trasy if n["levna"]]
 
-    radky = ["OPRAVDU LEVNÉ LETENKY z Prahy a Vídně", f"Staženo {ted:%d.%m.%Y %H:%M} UTC",
+    radky = ["OPRAVDU LEVNÉ LETENKY z Prahy, Vídně a Bratislavy", f"Staženo {ted:%d.%m.%Y %H:%M} UTC",
              "Cenu před nákupem ověř na odkazu, může být několik dní stará. Zavazadla v ní nemusí být."]
     for typ in ("zpáteční", "jednosměrná"):
         radky += ["", f"=== {typ.upper()} ==="]
@@ -193,7 +200,7 @@ def main():
             termin = n["tam"] + (f' až {n["zpet"]} ({pocet_noci(n["tam"], n["zpet"])} nocí)' if n["zpet"] else "")
             obv = f', obvykle asi {kc(n["obvykla"])}' if n["obvykla"] else ""
             radky += [f'{"NOVÉ " if n["nova"] else ""}{kc(n["cena"])}{obv}: {LETISTE[n["odkud"]]} - {info[n["kam"]][0]}, '
-                      f'{termin}, {let}, {n["zdroj"]}', f'    {n["odkaz"]}']
+                      f'{termin}, {let}, {firmy.get(n["aerolinka"], n["aerolinka"])}, {n["zdroj"]}', f'    {n["odkaz"]}']
         if radky[-1].startswith("==="):
             radky.append("Dnes nic.")
     if chyby:
@@ -202,7 +209,8 @@ def main():
 
     # Data pro webovou stránku: jeden záznam na řádek.
     web = [{**{k: n[k] for k in ("stazeno", "typ", "odkud", "kam", "tam", "zpet", "cena", "obvykla", "nova", "prestupy",
-                                 "zdroj", "odkaz")}, "mesto": info[n["kam"]][2], "zeme": info[n["kam"]][3]} for n in levne]
+                                 "zdroj", "odkaz")}, "aerolinka": firmy.get(n["aerolinka"], n["aerolinka"]),
+            "mesto": info[n["kam"]][2], "zeme": info[n["kam"]][3]} for n in levne]
     (slozka / "letenky.json").write_text(
         "[\n" + ",\n".join(json.dumps(z, ensure_ascii=False) for z in web) + "\n]\n", encoding="utf-8")
 
