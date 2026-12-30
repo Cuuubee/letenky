@@ -51,10 +51,12 @@ li.uk{outline:3px solid var(--sage);outline-offset:2px}footer{border-top:3px sol
 </style></head><body>
 <header><div class="in"><h1>Levné letenky</h1><p id="s">Načítám nabídky…</p></div></header>
 <main class="in">
-<form id="f">
+<form id="f" autocomplete="off">
 <fieldset><legend>Odkud chceš letět</legend><label class="c"><input id="o-PRG" type="checkbox" checked>Praha</label><label class="c"><input id="o-BRQ" type="checkbox" checked>Brno</label><label class="c"><input id="o-PED" type="checkbox" checked>Pardubice</label><label class="c"><input id="o-VIE" type="checkbox" checked>Vídeň</label><label class="c"><input id="o-BTS" type="checkbox" checked>Bratislava</label></fieldset>
 <label class="f">Letenka<select id="typ"><option value="zpáteční">Zpáteční</option><option value="jednosměrná">Jen tam</option><option value="">Obojí</option></select></label>
 <label class="f">Odlet<select id="mesic"><option value="">Kdykoliv</option></select></label>
+<label class="f">Dní od<select id="dod"><option value="">Libovolně</option></select></label>
+<label class="f">Dní do<select id="ddo"><option value="">Libovolně</option></select></label>
 <label class="f">Cena do<select id="max"><option value="">Bez limitu</option><option value="500">500 Kč</option><option value="1000">1 000 Kč</option><option value="2000">2 000 Kč</option><option value="5000">5 000 Kč</option><option value="10000">10 000 Kč</option></select></label>
 <label class="f">Seřadit<select id="raz"><option value="cena">Od nejlevnější</option><option value="sleva">Podle slevy</option><option value="tam">Podle odletu</option></select></label>
 <label class="f">Kam<input id="kam" type="search" placeholder="Město nebo země" autocomplete="off"></label>
@@ -74,10 +76,11 @@ const kc=x=>Number(x).toLocaleString('cs-CZ')+' Kč',D=s=>{const[y,m,d]=s.split(
 const den=s=>D(s).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})
 const zeme=new Intl.DisplayNames(['cs'],{type:'region'}),Z=c=>{try{return zeme.of(c)}catch{return c}}
 const bez=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-const LET=['PRG','BRQ','PED','VIE','BTS'],ids=[...LET.map(k=>'o-'+k),'typ','mesic','max','raz','kam','primy','nove'],K='letenky-filtry'
+const LET=['PRG','BRQ','PED','VIE','BTS'],ids=[...LET.map(k=>'o-'+k),'typ','mesic','dod','ddo','max','raz','kam','primy','nove']
 const sl=n=>n.obvykla&&n.obvykla>n.cena?Math.round(100-100*n.cena/n.obvykla):0
 const url=u=>/^https:\/\/www\.(aviasales|ryanair)\.com\//.test(u)?esc(u):'#'
-const noci=n=>{const x=Math.round((D(n.zpet)-D(n.tam))/864e5);return x+(x<5?' noci':' nocí')}
+// Počítá se i den odletu a den návratu.
+const dny=n=>Math.round((D(n.zpet)-D(n.tam))/864e5)+1,dni=x=>x+(x<5?' dny':' dní')
 const kdy=n=>n.zpet?`${den(n.tam)} – ${den(n.zpet)}`:den(n.tam)
 const google=n=>'https://www.google.com/travel/flights?hl=cs&curr=CZK&q='+encodeURIComponent(`Flights from ${n.odkud} to ${n.kam} on ${n.tam}`+(n.zpet?` through ${n.zpet}`:' one way'))
 const klid=matchMedia('(prefers-reduced-motion: reduce)'),json=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()})
@@ -88,21 +91,23 @@ const foto=n=>F[fk(n)]?`<img src="foto/${esc(fk(n))}.jpg" alt="" loading="lazy" 
 // Neaktuální nabídky: klíč letenky -> cena, za kterou byla skrytá. Levnější cena ji zase ukáže.
 const KS='letenky-neaktualni',klic=n=>[n.typ,n.odkud,n.kam,n.tam,n.zpet].join('|')
 let S={};try{S=JSON.parse(localStorage.getItem(KS)||'{}')||{}}catch{}
+const trasa=n=>[n.typ,n.odkud,n.kam].join('|')
 const skryta=n=>klic(n) in S&&n.cena>=S[klic(n)]
 const uloz=()=>{try{localStorage.setItem(KS,JSON.stringify(S))}catch{}}
 const stav=()=>{const k=V.filter(skryta).length
- $('n').textContent=pocet?`Zobrazené nabídky: ${pocet} z ${V.length}`:LET.some(k=>$('o-'+k).checked)?'Těmto filtrům teď nic neodpovídá. Zkus zvednout cenu nebo zrušit filtry.':'Zaškrtni aspoň jedno letiště, ze kterého chceš letět.'
+ $('n').textContent=pocet?`Zobrazené nabídky: ${pocet} z ${new Set(V.map(trasa)).size}`:LET.some(k=>$('o-'+k).checked)?'Těmto filtrům teď nic neodpovídá. Zkus zvednout cenu nebo zrušit filtry.':'Zaškrtni aspoň jedno letiště, ze kterého chceš letět.'
  $('sk').hidden=!k;$('skn').textContent=`Označené jako neaktuální: ${k}`}
 const get=e=>e.type==='checkbox'?e.checked:e.value
-const set=(e,v)=>{if(e.type==='checkbox')e.checked=!!v;else{const o=e.value;e.value=v;if(e.value!==String(v))e.value=o}}
 const radek=n=>`<li data-k="${esc(klic(n))}"><button class="x" type="button" title="Označit jako neaktuální" aria-label="Označit jako neaktuální: ${esc(n.mesto)}, ${esc(kdy(n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 8.500 3.500 10 7a13 13 0 0 1-2.700 3.900M6.500 6.600A13 13 0 0 0 2 12c1.500 3.500 5 7 10 7a10 10 0 0 0 5.400-1.500M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg></button><div class="t"><div class="txt"><div class="h"><small>Z ${{PRG:'Prahy',VIE:'Vídně',BTS:'Bratislavy',BRQ:'Brna',PED:'Pardubic'}[n.odkud]}${+n.nova?'<span class="new">nové</span>':''}</small><h2>${esc(n.mesto)}</h2><small>${esc(Z(n.zeme))} (${esc(n.kam)})</small></div>
 <div class="p"><strong>${kc(n.cena)}</strong><small>${n.zpet?'tam a zpět':'jen tam'}</small>${sl(n)?`<small>obvykle ${kc(n.obvykla)} <em>−${sl(n)} %</em></small>`:''}</div>
-<div>${esc(kdy(n))}<small>${n.aerolinka?esc(n.aerolinka)+', ':''}${n.zpet?noci(n)+', ':''}${+n.prestupy?`přestupy: ${+n.prestupy}`:'přímý let'}</small></div></div><div class="ph">${foto(n)}</div></div>
+<div>${esc(kdy(n))}<small>${n.aerolinka?esc(n.aerolinka)+', ':''}${n.zpet?dni(dny(n))+', ':''}${+n.prestupy?`přestupy: ${+n.prestupy}`:'přímý let'}</small></div></div><div class="ph">${foto(n)}</div></div>
 <div class="go"><a class="buy" href="${url(n.odkaz)}" target="_blank" rel="noopener">Otevřít ${esc(n.zdroj)}</a><a class="chk" href="${esc(google(n))}" target="_blank" rel="noopener">Ověřit na Googlu</a></div></li>`
 const kresli=()=>{
  const f=Object.fromEntries(ids.map(i=>[i,get($(i))])),q=bez(f.kam.trim())
- try{localStorage.setItem(K,JSON.stringify(f))}catch{}
- const r=V.filter(n=>!skryta(n)&&f['o-'+n.odkud]&&(!f.typ||n.typ===f.typ)&&n.tam.startsWith(f.mesic)&&(!f.max||n.cena<=+f.max)&&(!f.primy||!+n.prestupy)&&(!f.nove||+n.nova)&&(!q||bez(`${n.mesto} ${Z(n.zeme)} ${n.kam}`).includes(q)))
+ const jen=f.typ==='jednosměrná';$('dod').disabled=$('ddo').disabled=jen
+ const [od,do_]=f.dod&&f.ddo&&+f.dod>+f.ddo?[+f.ddo,+f.dod]:[+f.dod,+f.ddo||99],delka=n=>jen||!(f.dod||f.ddo)||n.zpet&&dny(n)>=od&&dny(n)<=do_
+ const r=V.filter(n=>!skryta(n)&&f['o-'+n.odkud]&&(!f.typ||n.typ===f.typ)&&n.tam.startsWith(f.mesic)&&delka(n)&&(!f.max||n.cena<=+f.max)&&(!f.primy||!+n.prestupy)&&(!f.nove||+n.nova)&&(!q||bez(`${n.mesto} ${Z(n.zeme)} ${n.kam}`).includes(q)))
+ .sort((a,b)=>a.cena-b.cena).filter((n,i,v)=>v.findIndex(m=>trasa(m)===trasa(n))===i) // z každé trasy nejlevnější vyhovující termín
  .sort((a,b)=>f.raz==='sleva'?sl(b)-sl(a)||a.cena-b.cena:f.raz==='tam'?a.tam.localeCompare(b.tam)||a.cena-b.cena:a.cena-b.cena)
  pocet=r.length;stav();if($('kam2').value!==f.kam)$('kam2').value=f.kam;R=r;tecky()
  $('l').innerHTML=r.map(radek).join('')}
@@ -171,6 +176,7 @@ $('l').addEventListener('click',async e=>{
   if(dx||dy)ost[i].animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:600,easing:'ease-in-out'})})})
 $('zpet').onclick=()=>{const k=Object.keys(S).filter(k=>V.some(n=>klic(n)===k&&skryta(n))).pop();delete S[k];uloz();kresli()}
 $('vse').onclick=()=>{S={};uloz();kresli()}
+for(let i=4;i<=15;i++)for(const s of['dod','ddo'])$(s).add(new Option(dni(i),i))
 $('zrus').onclick=()=>{$('f').reset();kresli()}
 Promise.all([json('letenky.json'),json('foto/zdroje.json').catch(()=>({}))]).then(([d,z])=>{
  F=z;const odk=u=>/^https:\/\/commons\.wikimedia\.org\//.test(u)?esc(u):'#'
@@ -178,7 +184,7 @@ Promise.all([json('letenky.json'),json('foto/zdroje.json').catch(()=>({}))]).the
  const t=new Date();t.setHours(0,0,0,0);V=d.filter(n=>D(n.tam)>=t)
  for(const k in S)if(!(D(k.split('|')[3])>=t))delete S[k]
  for(const m of[...new Set(V.map(n=>n.tam.slice(0,7)))].sort())$('mesic').add(new Option(D(m+'-01').toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}),m))
- try{const u=JSON.parse(localStorage.getItem(K)||'{}');if(u.odkud)for(const k of LET)u['o-'+k]=k===u.odkud;for(const i of ids)if(i in u)set($(i),u[i])}catch{}
+ $('f').reset();$('kam2').value='';try{localStorage.removeItem('letenky-filtry')}catch{} // každé načtení začíná bez filtrů
  $('s').textContent=d.length?`Z Prahy, Brna, Pardubic, Vídně a Bratislavy, aktualizováno ${new Date(d[0].stazeno).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}`:'Hlídač teď žádnou opravdu levnou letenku nemá.'
  kresli()
  let o=null;try{o=localStorage.getItem(KM)}catch{};if(o==='1'&&!DOTYK.matches||o===null&&!DOTYK.matches&&innerWidth>900)mapa(true)

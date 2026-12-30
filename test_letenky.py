@@ -15,4 +15,7 @@ assert L.vyhodnot([n(400)],km,[h("410","2027-01-09T22:00Z")],T)[0]["nova"]      
 a=lambda c,d:{**h(c,d)}
 v=L.sluc([a("500","2027-01-10T01:00Z"),a("300","2026-10-01T00:00Z"),a("450","2027-01-09T01:00Z")],[a(400,"2027-01-10T02:00Z")],T)
 assert sorted(float(x["cena"]) for x in v)==[400,450]
+z=lambda c,do,m="02":n(c,z=f"2027-{m}-{do:02d}")|{"tam":f"2027-{m}-01"}
+r=L.vyhodnot([z(800,5),z(900,8),z(950,8),z(990,5,"03"),z(1500,10)],km,[],T)[0]
+assert r["cena"]==800 and sorted(x["cena"] for x in r["dalsi"])==[900,990]
 print("tests OK")

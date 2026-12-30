@@ -146,10 +146,18 @@ def vyhodnot(nabidky, km, historie, ted):
         if len(ceny) >= MIN_VZORKU:
             mediany.append(statistics.median(ceny))
         obvykla = round(statistics.median(mediany)) if mediany else ""
-        levna = je_levna(n["cena"], obvykla, strop(km[k[2]], bool(n["zpet"])))
+        limit = strop(km[k[2]], bool(n["zpet"]))
+        levna = je_levna(n["cena"], obvykla, limit)
+        # Další levné termíny téže trasy: nejlevnější pro každý měsíc a délku pobytu, ať má filtr z čeho vybírat.
+        dalsi = {}
+        for x in ns:
+            d = (x["tam"][:7], pocet_noci(x["tam"], x["zpet"]) if x["zpet"] else 0)
+            if je_levna(x["cena"], obvykla, limit) and (d not in dalsi or x["cena"] < dalsi[d]["cena"]):
+                dalsi[d] = x
         uz_byla = any(h["levna"] == "1" and od <= h["stazeno"] <= do and n["cena"] > 0.9 * float(h["cena"]) for h in drive[k])
         vysledek.append({**n, "typ": k[0], "stazeno": f"{ted:%Y-%m-%dT%H:%MZ}", "cena": round(n["cena"]),
-                         "obvykla": obvykla, "levna": int(levna), "nova": int(levna and not uz_byla)})
+                         "obvykla": obvykla, "levna": int(levna), "nova": int(levna and not uz_byla),
+                         "dalsi": [{**x, "cena": round(x["cena"]), "nova": 0} for x in dalsi.values() if x is not n]})
     return sorted(vysledek, key=lambda n: n["cena"])
 
 
@@ -209,10 +217,11 @@ def main():
     (slozka / "letenky.txt").write_text("\n".join(radky) + "\n", encoding="utf-8")
 
     # Data pro webovou stránku: jeden záznam na řádek.
+    web = [{**n, **d} for n in levne for d in ({}, *n["dalsi"])]
     web = [{**{k: n[k] for k in ("stazeno", "typ", "odkud", "kam", "tam", "zpet", "cena", "obvykla", "nova", "prestupy",
                                  "zdroj", "odkaz")}, "aerolinka": firmy.get(n["aerolinka"], n["aerolinka"]),
             "mesto": info[n["kam"]][2], "zeme": info[n["kam"]][3], "mesto_en": info[n["kam"]][4], "misto": info[n["kam"]][5],
-            "stat_en": info[n["kam"]][0].rsplit(", ", 1)[1]} for n in levne]
+            "stat_en": info[n["kam"]][0].rsplit(", ", 1)[1]} for n in web]
     (slozka / "letenky.json").write_text(
         "[\n" + ",\n".join(json.dumps(z, ensure_ascii=False) for z in web) + "\n]\n", encoding="utf-8")
 
