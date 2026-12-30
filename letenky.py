@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hlídač opravdu levných letenek z Prahy, Brna, Vídně a Bratislavy -> textový soubor, ceny v Kč.
+"""Hlídač opravdu levných letenek z Prahy, Brna, Pardubic, Vídně a Bratislavy -> textový soubor, ceny v Kč.
 
 Zdroje: Aviasales Data API (proměnná TRAVELPAYOUTS_TOKEN, povinná)
 a Ryanair (neoficiální, bez klíče).
@@ -9,7 +9,7 @@ import csv, datetime as dt, json, math, os, statistics, sys, time, urllib.parse,
 from collections import defaultdict
 from pathlib import Path
 
-LETISTE = {"PRG": "Praha", "VIE": "Vídeň", "BTS": "Bratislava", "BRQ": "Brno"}
+LETISTE = {"PRG": "Praha", "VIE": "Vídeň", "BTS": "Bratislava", "BRQ": "Brno", "PED": "Pardubice"}
 MESICU = 5              # kolik měsíců odletů prohledat
 NOCI = (3, 14)          # délka pobytu u zpátečních
 MAX_PRESTUPU = 2
@@ -191,7 +191,7 @@ def main():
     trasy = vyhodnot(vse, {k: v[1] for k, v in info.items()}, historie, ted)
     levne = [n for n in trasy if n["levna"]]
 
-    radky = ["OPRAVDU LEVNÉ LETENKY z Prahy, Brna, Vídně a Bratislavy", f"Staženo {ted:%d.%m.%Y %H:%M} UTC",
+    radky = ["OPRAVDU LEVNÉ LETENKY z Prahy, Brna, Pardubic, Vídně a Bratislavy", f"Staženo {ted:%d.%m.%Y %H:%M} UTC",
              "Cenu před nákupem ověř na odkazu, může být několik dní stará. Zavazadla v ní nemusí být."]
     for typ in ("zpáteční", "jednosměrná"):
         radky += ["", f"=== {typ.upper()} ==="]
