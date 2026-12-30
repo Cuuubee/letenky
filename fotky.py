@@ -23,7 +23,11 @@ def otevri(url):
         except urllib.error.HTTPError as e:
             if e.code not in (429, 500, 502, 503) or pokus == 3:
                 raise
-            time.sleep(int(e.headers.get("Retry-After") or 5 * (pokus + 1)))
+            cekej = e.headers.get("Retry-After") or ""
+            cekej = int(cekej) if cekej.isdigit() else 5 * (pokus + 1)
+            if cekej > 30:      # moc dlouho, zkusí to příští běh
+                raise
+            time.sleep(cekej)
 
 
 def api(server, **p):
@@ -36,13 +40,17 @@ def klic(mesto, zeme):
     return re.sub(r"[^a-z0-9]+", "-", m).strip("-") + "-" + zeme.lower()
 
 
-def z_wikidat(kod, mesto):
-    """Obrázky měst, kterým letiště slouží; město se stejným názvem první."""
-    dotaz = ('SELECT ?jmeno ?foto WHERE { ?l wdt:P238 "%s"; wdt:P931 ?m. ?m wdt:P18 ?foto; rdfs:label ?jmeno. '
-             'FILTER(LANG(?jmeno)="en") }' % re.sub(r"[^A-Z0-9]", "", kod))
+def z_wikidat(kody):
+    """Kód letiště -> [(město, soubor)] pro města, kterým letiště slouží. Jedním dotazem pro všechna."""
+    hodnoty = " ".join(f'"{k}"' for k in kody if re.fullmatch(r"[A-Z0-9]{3}", k))
+    dotaz = ("SELECT ?kod ?jmeno ?foto WHERE { VALUES ?kod { " + hodnoty + " } ?l wdt:P238 ?kod; wdt:P931 ?m. "
+             '?m wdt:P18 ?foto; rdfs:label ?jmeno. FILTER(LANG(?jmeno)="en") }')
     d = json.loads(otevri("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": dotaz, "format": "json"})))
-    r = [(x["jmeno"]["value"], urllib.parse.unquote(x["foto"]["value"].rsplit("/", 1)[1])) for x in d["results"]["bindings"]]
-    return [f for j, f in r if j.lower() == mesto.lower()]
+    r = {}
+    for x in d["results"]["bindings"]:
+        soubor = urllib.parse.unquote(x["foto"]["value"].rsplit("/", 1)[1])
+        r.setdefault(x["kod"]["value"], []).append((x["jmeno"]["value"].lower(), soubor))
+    return r
 
 
 def z_wikipedie(mesto, stat):
@@ -68,10 +76,10 @@ def popis(soubory):
     return [(s, podle[s.replace("_", " ")]) for s in soubory if s.replace("_", " ") in podle]
 
 
-def najdi(n, k):
+def najdi(n, k, mesta):
     if k in RUCNE:
         return popis([RUCNE[k]])[0]
-    for zdroj in (lambda: z_wikidat(n["kam"], n["mesto_en"]), lambda: z_wikipedie(n["mesto_en"], n["stat_en"])):
+    for zdroj in (lambda: [f for j, f in mesta.get(n["kam"], []) if j == n["mesto_en"].lower()], lambda: z_wikipedie(n["mesto_en"], n["stat_en"])):
         f = [s for s in zdroj() if not SPATNE.search(s)]
         for s, i in popis(f) if f else []:
             if i["mime"] == "image/jpeg" and i["width"] >= 1.2 * i["height"] and i["width"] < 3 * i["height"] and i["width"] >= 800:
@@ -84,14 +92,20 @@ def main():
     slozka.mkdir(parents=True, exist_ok=True)
     seznam = slozka / "zdroje.json"
     zdroje = json.loads(seznam.read_text(encoding="utf-8")) if seznam.exists() else {}
-    nove = 0
+    chybi = {}
     for n in nabidky:
-        k = klic(n["mesto_en"], n["zeme"])
-        if k in zdroje or nove >= NAJEDNOU:
-            continue
-        nove += 1
+        chybi.setdefault(klic(n["mesto_en"], n["zeme"]), n)
+    chybi = {k: n for k, n in chybi.items() if k not in zdroje}
+    if not chybi:
+        return
+    try:
+        mesta = z_wikidat([n["kam"] for n in chybi.values()])
+    except Exception as e:
+        print("Wikidata nejdou:", e)
+        mesta = {}
+    for k, n in list(chybi.items())[:NAJEDNOU]:
         try:
-            v = najdi(n, k)
+            v = najdi(n, k, mesta)
             if v:
                 s, i = v
                 (slozka / f"{k}.jpg").write_bytes(otevri(i["thumburl"]))
@@ -100,9 +114,9 @@ def main():
                 v = {"mesto": n["mesto"], "autor": cisty("Artist")[:120] or "neuveden",
                      "licence": cisty("LicenseShortName"), "odkaz": i["descriptionurl"]}
             zdroje[k] = v
-            print(k, "->", v and v["odkaz"])
+            print(k, "->", v and v["odkaz"], flush=True)
         except Exception as e:      # příště se zkusí znovu
-            print(k, "chyba:", type(e).__name__, e)
+            print(k, "chyba:", type(e).__name__, e, flush=True)
     seznam.write_text(json.dumps(zdroje, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8")
 
 
