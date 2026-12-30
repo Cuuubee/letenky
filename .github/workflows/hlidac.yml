@@ -5,6 +5,7 @@ on:
   workflow_dispatch:       # ruční spuštění tlačítkem Run workflow
 permissions:
   contents: write          # občasný zápis, aby GitHub plán po 60 dnech nevypnul
+  actions: read            # aby nasazení našlo nahranou stránku
   pages: write
   id-token: write
 concurrency:
@@ -18,9 +19,9 @@ jobs:
       name: github-pages
       url: ${{ steps.web.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Načti historii z minulého běhu
         run: |
           mkdir -p _site && cp web/index.html _site/
@@ -34,11 +35,12 @@ jobs:
         run: python3 test_letenky.py && python3 letenky.py _site
         env:
           TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      - run: sleep 10        # nahraná stránka se někdy objeví se zpožděním
       - id: web
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Jednou za měsíc zapiš, že hlídač žije
         run: |
           mesic=$(date +%Y-%m)
