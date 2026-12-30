@@ -113,6 +113,7 @@
 "mesto": "Kuala Lumpur",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Kl-skyline-at-night-2022.jpg"
 },
+"lamezia-terme-it": null,
 "larnaca-cy": {
 "autor": "A.Savin",
 "licence": "FAL",
@@ -160,6 +161,12 @@
 "licence": "CC BY-SA 3.0",
 "mesto": "Neapol",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Naples_from_the_Castello_Sant_Elmo_with_Abbazia_San_Martino_the_port_and_the_Vesuv.jpg"
+},
+"new-york-us": {
+"autor": "King of Hearts",
+"licence": "CC BY-SA 3.0",
+"mesto": "New York",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Jersey_City_July_2014_002.jpg"
 },
 "oslo-no": {
 "autor": "Orjanarvola",
