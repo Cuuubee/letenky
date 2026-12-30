@@ -1,7 +1,7 @@
 name: Hlídač letenek
 on:
   schedule:
-    - cron: "17 * * * *"   # každou hodinu, v 17. minutě
+    - cron: "43 * * * *"   # každou hodinu, v 43. minutě
   workflow_dispatch:       # ruční spuštění tlačítkem Run workflow
 permissions:
   contents: write          # občasný zápis, aby GitHub plán po 60 dnech nevypnul
