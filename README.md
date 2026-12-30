@@ -4,6 +4,7 @@ Každou hodinu hledá opravdu levné letenky z Prahy, Brna, Pardubic, Vídně a 
 
 - `letenky.py`: hlídač. Letiště, délka pobytu a cenové limity (`STROPY`) jsou nahoře v souboru.
 - `web/index.html`: stránka s přehledem.
+- `fotky.py`: ke každému novému cíli stáhne jednu fotku z Wikimedia Commons do `web/foto`, autoři jsou v `zdroje.json`.
 - `.github/workflows/hlidac.yml`: hodinové spouštění. Ručně: Actions, Hlídač letenek, Run workflow.
 
 Potřebuje secret `TRAVELPAYOUTS_TOKEN` a v nastavení Pages zdroj **GitHub Actions**.

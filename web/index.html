@@ -5,39 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--sign:#ffd21f;--on:#161613;--bg:light-dark(#fff,#1d1d1b);--ink:light-dark(#161613,#f4f3ee);--dim:light-dark(#5c5b54,#b4b2a8);--line:light-dark(#dddbd2,#3b3b37);--good:light-dark(#b3261e,#ff9186)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--sage:#557373;--olive:#272401;--sky:#dfe5f3;--bg:#f2efea;--ink:#0d0d0d;--dim:#45494a;--line:#c9ccd0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
 .in{max-width:1160px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
-header{background:var(--sign);color:var(--on);padding-block:clamp(22px,4vw,44px)}
+header{background:var(--sage);color:#fff;padding-block:clamp(22px,4vw,44px)}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:700}
 header p{margin:8px 0 0;font-weight:500}
-form{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:end;padding-block:20px;border-bottom:3px solid var(--ink)}
+form{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:end;padding-block:20px;border-bottom:3px solid var(--sage)}
 label.f{display:grid;gap:4px;font-size:14px;font-weight:600;flex:1 1 132px}
 fieldset{border:0;margin:0;padding:0;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:0 22px}legend{font-size:14px;font-weight:600;padding:0}
 select,input[type=search]{font:500 16px Barlow,"Segoe UI",Arial,sans-serif;height:44px;padding:0 10px;border:1.5px solid var(--dim);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
 label.c{display:flex;align-items:center;gap:8px;height:44px;font-weight:600}
-label.c input{width:20px;height:20px;accent-color:var(--ink)}
+label.c input{width:20px;height:20px;accent-color:var(--sage)}
 button{font:600 16px Barlow,"Segoe UI",Arial,sans-serif;height:44px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--ink);text-decoration:underline;cursor:pointer}
-:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #n{margin:16px 0 4px;color:var(--dim)}
 ul{list-style:none;margin:0;padding:8px 0 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-li{position:relative;border:1.5px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+li{position:relative;overflow:hidden;background:var(--sky);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
 li h2{font-size:clamp(21px,2.6vw,26px);line-height:1.15;margin:0;overflow-wrap:break-word}
 li small{font-size:14px;color:var(--dim);display:block}
-.x{position:absolute;top:2px;right:2px;width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--dim)}
-.x:hover{color:var(--good)}.x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-li>div:nth-child(2) small:first-child{padding-right:32px}
+.x{position:absolute;top:8px;right:8px;z-index:1;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--olive)}
+.x:hover{background:var(--olive);color:var(--bg)}.x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ph{position:relative;flex:none;margin:-16px -16px 0;aspect-ratio:16/10;background:var(--sage)}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #sk{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;color:var(--dim)}#sk[hidden]{display:none}
-.new{background:var(--sign);color:var(--on);font-size:13px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:3px;display:inline-block}
-.p strong{font-size:clamp(27px,3.4vw,34px);line-height:1.1;display:block}.p em{font-style:normal;font-weight:700;color:var(--good);white-space:nowrap}
+.new{background:var(--sage);color:#fff;font-size:13px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:3px;display:inline-block}
+.p strong{font-size:clamp(27px,3.4vw,34px);line-height:1.1;display:block}.p em{font-style:normal;font-weight:700;background:var(--sage);color:#fff;border-radius:4px;padding:1px 6px;white-space:nowrap}
 .go{margin-top:auto;text-align:center}
 .go a{display:block}
-.go .buy{background:var(--sign);color:var(--on);font-weight:700;text-decoration:none;line-height:44px;border-radius:6px}
+.go .buy{background:var(--olive);color:var(--bg);font-weight:700;text-decoration:none;line-height:44px;border-radius:6px}
 .go .chk{color:var(--ink);font-size:14px;line-height:44px;margin-bottom:-12px}
-footer{border-top:3px solid var(--ink);padding-block:20px 48px;color:var(--dim);font-size:15px}footer p{margin:0;max-width:70ch}
-@media(max-width:640px){ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}li{padding:14px}label.f{flex-basis:40%}}
+footer{border-top:3px solid var(--sage);padding-block:20px 48px;color:var(--dim);font-size:15px}footer p{margin:0;max-width:70ch}footer a{color:inherit}summary{line-height:44px;cursor:pointer;width:fit-content}#zdroje{font-size:13px}
+@media(max-width:640px){ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}li{padding:14px}.ph{margin:-14px -14px 0}label.f{flex-basis:40%}}
 @media(max-width:430px){ul{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><div class="in"><h1>Levné letenky</h1><p id="s">Načítám nabídky…</p></div></header>
@@ -55,7 +54,7 @@ footer{border-top:3px solid var(--ink);padding-block:20px 48px;color:var(--dim);
 </form>
 <p id="n" aria-live="polite"></p><div id="sk" hidden><span id="skn"></span><button type="button" id="zpet">Vrátit poslední</button><button type="button" id="vse">Vrátit všechny</button></div><ul id="l"></ul>
 </main>
-<footer><div class="in"><p>Ceny mohou být několik dní staré a zavazadla v nich nemusí být, proto si konečnou cenu ověř u prodejce. Obvyklá cena je střed cen, které hlídač na stejné trase našel. Kde chybí, bylo dat málo.</p></div></footer>
+<footer><div class="in"><p>Ceny mohou být několik dní staré a zavazadla v nich nemusí být, proto si konečnou cenu ověř u prodejce. Obvyklá cena je střed cen, které hlídač na stejné trase našel. Kde chybí, bylo dat málo.</p><details><summary>Zdroje fotek</summary><p id="zdroje"></p></details></div></footer>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`)
 const kc=x=>Number(x).toLocaleString('cs-CZ')+' Kč',D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
@@ -68,7 +67,10 @@ const url=u=>/^https:\/\/www\.(aviasales|ryanair)\.com\//.test(u)?esc(u):'#'
 const noci=n=>{const x=Math.round((D(n.zpet)-D(n.tam))/864e5);return x+(x<5?' noci':' nocí')}
 const kdy=n=>n.zpet?`${den(n.tam)} – ${den(n.zpet)}`:den(n.tam)
 const google=n=>'https://www.google.com/travel/flights?hl=cs&curr=CZK&q='+encodeURIComponent(`Flights from ${n.odkud} to ${n.kam} on ${n.tam}`+(n.zpet?` through ${n.zpet}`:' one way'))
-let V=[],pocet=0
+let V=[],F={},pocet=0
+// Stejný klíč jako ve fotky.py
+const fk=n=>`${(n.mesto_en||'').normalize('NFD').replace(/[^\x00-\x7f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}-${String(n.zeme).toLowerCase()}`
+const foto=n=>F[fk(n)]?`<img src="foto/${esc(fk(n))}.jpg" alt="" loading="lazy" decoding="async" width="500" height="312">`:''
 // Neaktuální nabídky: klíč letenky -> cena, za kterou byla skrytá. Levnější cena ji zase ukáže.
 const KS='letenky-neaktualni',klic=n=>[n.typ,n.odkud,n.kam,n.tam,n.zpet].join('|')
 let S={};try{S=JSON.parse(localStorage.getItem(KS)||'{}')||{}}catch{}
@@ -79,7 +81,7 @@ const stav=()=>{const k=V.filter(skryta).length
  $('sk').hidden=!k;$('skn').textContent=`Označené jako neaktuální: ${k}`}
 const get=e=>e.type==='checkbox'?e.checked:e.value
 const set=(e,v)=>{if(e.type==='checkbox')e.checked=!!v;else{const o=e.value;e.value=v;if(e.value!==String(v))e.value=o}}
-const radek=n=>`<li data-k="${esc(klic(n))}"><button class="x" type="button" title="Označit jako neaktuální" aria-label="Označit jako neaktuální: ${esc(n.mesto)}, ${esc(kdy(n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 8.500 3.500 10 7a13 13 0 0 1-2.700 3.900M6.500 6.600A13 13 0 0 0 2 12c1.500 3.500 5 7 10 7a10 10 0 0 0 5.400-1.500M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg></button><div><small>Z ${{PRG:'Prahy',VIE:'Vídně',BTS:'Bratislavy',BRQ:'Brna',PED:'Pardubic'}[n.odkud]}</small><h2>${esc(n.mesto)}${+n.nova?'<span class="new">nové</span>':''}</h2><small>${esc(Z(n.zeme))}, letiště ${esc(n.kam)}</small></div>
+const radek=n=>`<li data-k="${esc(klic(n))}"><button class="x" type="button" title="Označit jako neaktuální" aria-label="Označit jako neaktuální: ${esc(n.mesto)}, ${esc(kdy(n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 8.500 3.500 10 7a13 13 0 0 1-2.700 3.900M6.500 6.600A13 13 0 0 0 2 12c1.500 3.500 5 7 10 7a10 10 0 0 0 5.400-1.500M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg></button><div class="ph">${foto(n)}</div><div><small>Z ${{PRG:'Prahy',VIE:'Vídně',BTS:'Bratislavy',BRQ:'Brna',PED:'Pardubic'}[n.odkud]}</small><h2>${esc(n.mesto)}${+n.nova?'<span class="new">nové</span>':''}</h2><small>${esc(Z(n.zeme))}, letiště ${esc(n.kam)}</small></div>
 <div class="p"><strong>${kc(n.cena)}</strong><small>${n.zpet?'tam a zpět':'jen tam'}${sl(n)?`, obvykle ${kc(n.obvykla)} <em>−${sl(n)} %</em>`:''}</small></div>
 <div>${esc(kdy(n))}<small>${n.aerolinka?esc(n.aerolinka)+', ':''}${n.zpet?noci(n)+', ':''}${+n.prestupy?`přestupy: ${+n.prestupy}`:'přímý let'}</small></div>
 <div class="go"><a class="buy" href="${url(n.odkaz)}" target="_blank" rel="noopener">Otevřít ${esc(n.zdroj)}</a><a class="chk" href="${esc(google(n))}" target="_blank" rel="noopener">Ověřit na Googlu</a></div></li>`
@@ -108,7 +110,10 @@ $('l').addEventListener('click',async e=>{
 $('zpet').onclick=()=>{const k=Object.keys(S).filter(k=>V.some(n=>klic(n)===k&&skryta(n))).pop();delete S[k];uloz();kresli()}
 $('vse').onclick=()=>{S={};uloz();kresli()}
 $('zrus').onclick=()=>{$('f').reset();kresli()}
-fetch('letenky.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
+const json=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()})
+Promise.all([json('letenky.json'),json('foto/zdroje.json').catch(()=>({}))]).then(([d,z])=>{
+ F=z;const odk=u=>/^https:\/\/commons\.wikimedia\.org\//.test(u)?esc(u):'#'
+ $('zdroje').innerHTML=Object.values(F).filter(Boolean).sort((a,b)=>a.mesto.localeCompare(b.mesto,'cs')).map(f=>`<a href="${odk(f.odkaz)}" target="_blank" rel="noopener">${esc(f.mesto)}</a>: ${esc(f.autor)}, ${esc(f.licence)}`).join('<br>')
  const t=new Date();t.setHours(0,0,0,0);V=d.filter(n=>D(n.tam)>=t)
  for(const k in S)if(!(D(k.split('|')[3])>=t))delete S[k]
  for(const m of[...new Set(V.map(n=>n.tam.slice(0,7)))].sort())$('mesic').add(new Option(D(m+'-01').toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}),m))
