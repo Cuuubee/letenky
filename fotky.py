@@ -9,9 +9,11 @@ import html, json, re, sys, time, unicodedata, urllib.error, urllib.parse, urlli
 from pathlib import Path
 
 SIRKA = 500          # šířka, kterou Wikimedia nabízí předpřipravenou
-NAJEDNOU = 40        # kolik nových cílů nejvýš zpracovat v jednom běhu
-RUCNE = {}           # "rome-it": "Název souboru na Commons.jpg"
-SPATNE = re.compile(r"flag|coat|logo|map|locat|montage|collage|seal|wappen|erb|\.svg$|\.png$|\.gif$|\.tiff?$", re.I)
+NAJEDNOU = 25        # kolik nových cílů nejvýš zpracovat v jednom běhu
+RUCNE = {            # "rome-it": "Název souboru na Commons.jpg"
+    "new-york-us": "Lower Manhattan from Jersey City July 2014 002.jpg",
+}
+SPATNE = re.compile(r"flag|coat|logo|map|locat|montage|collage|seal|wappen|museum|\.svg$|\.png$|\.gif$|\.tiff?$", re.I)
 
 
 class Dost(Exception):
@@ -119,13 +121,13 @@ def main():
                      "licence": cisty("LicenseShortName"), "odkaz": i["descriptionurl"]}
             zdroje[k] = v
             print(k, "->", v and v["odkaz"], flush=True)
+            seznam.write_text(json.dumps(zdroje, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8")
             time.sleep(4)           # ohleduplně k Wikimedii
         except Dost as e:
             print("Končím,", e)
             break
         except Exception as e:      # příště se zkusí znovu
             print(k, "chyba:", type(e).__name__, e, flush=True)
-    seznam.write_text(json.dumps(zdroje, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
