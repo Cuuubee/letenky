@@ -25,10 +25,11 @@ ul{list-style:none;margin:0;padding:8px 0 40px;display:grid;grid-template-column
 li{position:relative;overflow:hidden;background:var(--sky);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
 li h2{font-size:clamp(21px,2.6vw,26px);line-height:1.15;margin:0;overflow-wrap:break-word}
 li small{font-size:15px;font-weight:500;color:var(--dim);display:block}
-.x{position:absolute;top:6px;right:6px;z-index:1;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--olive)}
+.x{position:absolute;bottom:6px;right:6px;z-index:1;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--olive)}
 .x:hover{background:var(--olive);color:var(--bg)}.x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-li{--f:88px}.ph{position:absolute;top:48px;right:16px;width:var(--f);height:var(--f);border-radius:8px;overflow:hidden}.ph:empty{display:none}.ph img{display:block;width:100%;height:100%;object-fit:cover}
-.ph:not(:empty)~.h,.ph:not(:empty)~.p{padding-right:calc(var(--f) + 10px)}.h small:first-child{margin-right:-50px}li h2{font-weight:700}.p strong{font-weight:700}
+li{container-type:inline-size}.t{flex:1;display:flex;gap:12px}.txt{flex:1;display:flex;flex-direction:column;gap:12px}.h small:first-child{white-space:nowrap}
+.ph{position:relative;flex:0 0 48%;margin:-16px -16px 0 0;min-height:180px;border-radius:0 0 0 8px;overflow:hidden}.ph:empty{display:none}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@container (max-width:250px){.t{flex-direction:column}.txt{flex:none}.ph{flex:1 0 96px;min-height:96px;margin:0;border-radius:8px}}
 #sk{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;color:var(--dim)}#sk[hidden]{display:none}
 .new{background:var(--sage);color:#fff;font-size:13px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:1px;display:inline-block}
 .p strong{font-size:clamp(27px,3.4vw,34px);line-height:1.1;display:block}.p em{font-style:normal;font-weight:700;background:var(--sage);color:#fff;border-radius:4px;padding:1px 6px;white-space:nowrap}
@@ -37,8 +38,7 @@ li{--f:88px}.ph{position:absolute;top:48px;right:16px;width:var(--f);height:var(
 .go .buy{background:var(--olive);color:var(--bg);font-weight:700;text-decoration:none;line-height:44px;border-radius:6px}
 .go .chk{color:var(--ink);font-size:14px;line-height:44px;margin-bottom:-12px}
 footer{border-top:3px solid var(--sage);padding-block:20px 48px;color:var(--dim);font-size:15px}footer p{margin:0;max-width:70ch}footer a{color:inherit}summary{line-height:44px;cursor:pointer;width:fit-content}#zdroje{font-size:13px}
-@media(max-width:860px){li{--f:60px}}
-@media(max-width:640px){ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}li{padding:14px}li{--f:64px}.ph{right:14px}label.f{flex-basis:40%}}
+@media(max-width:640px){ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}li{padding:14px}.ph{margin:-14px -14px 0 0}label.f{flex-basis:40%}}
 @media(max-width:430px){ul{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><div class="in"><h1>Levné letenky</h1><p id="s">Načítám nabídky…</p></div></header>
@@ -72,7 +72,7 @@ const google=n=>'https://www.google.com/travel/flights?hl=cs&curr=CZK&q='+encode
 let V=[],F={},pocet=0
 // Stejný klíč jako ve fotky.py
 const fk=n=>`${(n.mesto_en||'').normalize('NFD').replace(/[^\x00-\x7f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}-${String(n.zeme).toLowerCase()}`
-const foto=n=>F[fk(n)]?`<img src="foto/${esc(fk(n))}.jpg" alt="" loading="lazy" decoding="async" width="88" height="88">`:''
+const foto=n=>F[fk(n)]?`<img src="foto/${esc(fk(n))}.jpg" alt="" loading="lazy" decoding="async" width="500" height="312">`:''
 // Neaktuální nabídky: klíč letenky -> cena, za kterou byla skrytá. Levnější cena ji zase ukáže.
 const KS='letenky-neaktualni',klic=n=>[n.typ,n.odkud,n.kam,n.tam,n.zpet].join('|')
 let S={};try{S=JSON.parse(localStorage.getItem(KS)||'{}')||{}}catch{}
@@ -83,9 +83,9 @@ const stav=()=>{const k=V.filter(skryta).length
  $('sk').hidden=!k;$('skn').textContent=`Označené jako neaktuální: ${k}`}
 const get=e=>e.type==='checkbox'?e.checked:e.value
 const set=(e,v)=>{if(e.type==='checkbox')e.checked=!!v;else{const o=e.value;e.value=v;if(e.value!==String(v))e.value=o}}
-const radek=n=>`<li data-k="${esc(klic(n))}"><button class="x" type="button" title="Označit jako neaktuální" aria-label="Označit jako neaktuální: ${esc(n.mesto)}, ${esc(kdy(n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 8.500 3.500 10 7a13 13 0 0 1-2.700 3.900M6.500 6.600A13 13 0 0 0 2 12c1.500 3.500 5 7 10 7a10 10 0 0 0 5.400-1.500M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg></button><div class="ph">${foto(n)}</div><div class="h"><small>Z ${{PRG:'Prahy',VIE:'Vídně',BTS:'Bratislavy',BRQ:'Brna',PED:'Pardubic'}[n.odkud]}${+n.nova?'<span class="new">nové</span>':''}</small><h2>${esc(n.mesto)}</h2><small>${esc(Z(n.zeme))} (${esc(n.kam)})</small></div>
-<div class="p"><strong>${kc(n.cena)}</strong><small>${n.zpet?'tam a zpět':'jen tam'}${sl(n)?`, obvykle ${kc(n.obvykla)} <em>−${sl(n)} %</em>`:''}</small></div>
-<div>${esc(kdy(n))}<small>${n.aerolinka?esc(n.aerolinka)+', ':''}${n.zpet?noci(n)+', ':''}${+n.prestupy?`přestupy: ${+n.prestupy}`:'přímý let'}</small></div>
+const radek=n=>`<li data-k="${esc(klic(n))}"><button class="x" type="button" title="Označit jako neaktuální" aria-label="Označit jako neaktuální: ${esc(n.mesto)}, ${esc(kdy(n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 8.500 3.500 10 7a13 13 0 0 1-2.700 3.900M6.500 6.600A13 13 0 0 0 2 12c1.500 3.500 5 7 10 7a10 10 0 0 0 5.400-1.500M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg></button><div class="t"><div class="txt"><div class="h"><small>Z ${{PRG:'Prahy',VIE:'Vídně',BTS:'Bratislavy',BRQ:'Brna',PED:'Pardubic'}[n.odkud]}${+n.nova?'<span class="new">nové</span>':''}</small><h2>${esc(n.mesto)}</h2><small>${esc(Z(n.zeme))} (${esc(n.kam)})</small></div>
+<div class="p"><strong>${kc(n.cena)}</strong><small>${n.zpet?'tam a zpět':'jen tam'}</small>${sl(n)?`<small>obvykle ${kc(n.obvykla)} <em>−${sl(n)} %</em></small>`:''}</div>
+<div>${esc(kdy(n))}<small>${n.aerolinka?esc(n.aerolinka)+', ':''}${n.zpet?noci(n)+', ':''}${+n.prestupy?`přestupy: ${+n.prestupy}`:'přímý let'}</small></div></div><div class="ph">${foto(n)}</div></div>
 <div class="go"><a class="buy" href="${url(n.odkaz)}" target="_blank" rel="noopener">Otevřít ${esc(n.zdroj)}</a><a class="chk" href="${esc(google(n))}" target="_blank" rel="noopener">Ověřit na Googlu</a></div></li>`
 const kresli=()=>{
  const f=Object.fromEntries(ids.map(i=>[i,get($(i))])),q=bez(f.kam.trim())
