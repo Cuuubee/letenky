@@ -1,6 +1,6 @@
 # Levné letenky
 
-Každou hodinu hledá opravdu levné letenky z Prahy, Vídně a Bratislavy a zveřejní je na GitHub Pages.
+Každou hodinu hledá opravdu levné letenky z Prahy, Brna, Vídně a Bratislavy a zveřejní je na GitHub Pages.
 
 - `letenky.py`: hlídač. Letiště, délka pobytu a cenové limity (`STROPY`) jsou nahoře v souboru.
 - `web/index.html`: stránka s přehledem.
