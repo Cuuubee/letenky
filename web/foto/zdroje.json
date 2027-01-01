@@ -71,6 +71,12 @@
 "mesto": "Biškek",
 "odkaz": "https://commons.wikimedia.org/wiki/File:City_Hall,_Bishkek.jpg"
 },
+"bologna-it": {
+"autor": "Ввласенко",
+"licence": "CC BY-SA 3.0",
+"mesto": "Bologna",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Bologna_Panorama.jpg"
+},
 "bristol-gb": {
 "autor": "Chris Lathom-Sharp",
 "licence": "CC BY-SA 4.0",
@@ -299,6 +305,12 @@
 "licence": "CC BY-SA 4.0",
 "mesto": "Turín",
 "odkaz": "https://commons.wikimedia.org/wiki/File:Torino_Piazza_Castello_11.jpg"
+},
+"vancouver-ca": {
+"autor": "Quintin Soloviev",
+"licence": "CC BY 4.0",
+"mesto": "Vancouver",
+"odkaz": "https://commons.wikimedia.org/wiki/File:Skyline_of_Vancouver,_Canada.jpg"
 },
 "varna-bg": {
 "autor": "Balkanregion",
